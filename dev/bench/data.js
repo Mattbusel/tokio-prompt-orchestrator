@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795217985283,
+  "lastUpdate": 1796643347798,
   "repoUrl": "https://github.com/Mattbusel/tokio-prompt-orchestrator",
   "entries": {
     "Pipeline Benchmarks": [
@@ -3442,6 +3442,90 @@ window.BENCHMARK_DATA = {
           {
             "name": "session_id_creation",
             "value": 7,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "mattbusel@gmail.com",
+            "name": "Matthew Charles Busel",
+            "username": "Mattbusel"
+          },
+          "committer": {
+            "email": "mattbusel@gmail.com",
+            "name": "Matthew Charles Busel",
+            "username": "Mattbusel"
+          },
+          "distinct": true,
+          "id": "75a366de6cb3ca2fe99dde77482624ee2fd28ef2",
+          "message": "docs/deploy.md + deploy/hosted/docker-compose.yml: one-click Railway template and image-only Compose\n\nThe root docker-compose.yml builds from source and bind-mounts Prometheus/Grafana\nconfig, so one-click Docker hosts (Hostinger Docker Manager, Coolify, Dokploy,\nPortainer) cannot use it. deploy/hosted/docker-compose.yml runs the published\nghcr.io image only: --provider from PROVIDER (default echo), --max-spend from\nMAX_SPEND_USD (default 25), keys and ORCHESTRATOR_API_KEY from the host's env.\n\ndocs/deploy.md documents the Railway template (tested from scratch: /health,\n401 without the bearer token, generated 32-char ORCHESTRATOR_API_KEY, upstream\ncall reaches OpenAI), the Hostinger Docker Manager link, docker run and Compose,\nand client setup for OpenAI and Anthropic SDKs. The Railway and Hostinger links\ncarry Tensorust referral codes; the page discloses that.",
+          "timestamp": "2026-12-07T06:31:06-05:00",
+          "tree_id": "e620c85e05b5711368b3475409fce9e35218706a",
+          "url": "https://github.com/Mattbusel/tokio-prompt-orchestrator/commit/75a366de6cb3ca2fe99dde77482624ee2fd28ef2"
+        },
+        "date": 1796643344475,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "full_pipeline_echo_worker",
+            "value": 11203588,
+            "range": "± 129033",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/10",
+            "value": 51337126,
+            "range": "± 163944",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/50",
+            "value": 51444888,
+            "range": "± 266472",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/100",
+            "value": 51304071,
+            "range": "± 91751",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/512",
+            "value": 33058,
+            "range": "± 4515",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/1024",
+            "value": 31297,
+            "range": "± 4044",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/2048",
+            "value": 30943,
+            "range": "± 3856",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "send_with_shed_normal",
+            "value": 293,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "shard_session",
+            "value": 11,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "session_id_creation",
+            "value": 12,
             "range": "± 0",
             "unit": "ns/iter"
           }
