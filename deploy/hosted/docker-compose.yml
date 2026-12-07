@@ -1,0 +1,33 @@
+# tokio-prompt-orchestrator for one-click Docker hosts (Hostinger Docker Manager, Coolify,
+# Dokploy, Portainer): image only, no build step, no bind-mounted files.
+#
+# Set these in the host's environment editor (or a .env next to this file):
+#   PROVIDER                  openai | anthropic | llama | echo   (default: echo, no key needed)
+#   OPENAI_API_KEY            for PROVIDER=openai (or the server in ORCHESTRATOR_UPSTREAM_URL)
+#   ANTHROPIC_API_KEY         for PROVIDER=anthropic
+#   ORCHESTRATOR_API_KEY      clients must send "Authorization: Bearer <this>". Set it before
+#                             you add a provider key: the port is public on a VPS.
+#   ORCHESTRATOR_UPSTREAM_URL optional OpenAI-compatible base URL (OpenRouter, Groq, vLLM...)
+#   MAX_SPEND_USD             hard spend cap in dollars at list price (default 25)
+#
+# Requests choose their model in the request body; without one the provider default is used
+# (gpt-4o, claude-sonnet-4-6). To change that default, add "--model", "<name>" to command.
+#
+# Then: OpenAI clients use http://<host>:8080/v1, Anthropic clients ANTHROPIC_BASE_URL=http://<host>:8080
+# More: docs/deploy.md
+
+services:
+  orchestrator:
+    image: ghcr.io/mattbusel/tokio-prompt-orchestrator:3.0
+    command: ["--port", "8080", "--provider", "${PROVIDER:-echo}", "--max-spend", "${MAX_SPEND_USD:-25}"]
+    ports:
+      - "8080:8080"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ORCHESTRATOR_API_KEY: ${ORCHESTRATOR_API_KEY:-}
+      ORCHESTRATOR_UPSTREAM_URL: ${ORCHESTRATOR_UPSTREAM_URL:-}
+      ORCHESTRATOR_DEDUP_SECS: ${ORCHESTRATOR_DEDUP_SECS:-300}
+      RUST_LOG: ${RUST_LOG:-info}
+      NO_COLOR: "1"
+    restart: unless-stopped
