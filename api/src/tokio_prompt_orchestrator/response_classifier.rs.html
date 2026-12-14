@@ -569,7 +569,7 @@
 <a href=#569 id=569 data-nosnippet>569</a>    </span><span class="kw">fn </span>test_flesch_kincaid() {
 <a href=#570 id=570 data-nosnippet>570</a>        <span class="kw">let </span>text = <span class="string">"The cat sat on the mat. It was a good cat."</span>;
 <a href=#571 id=571 data-nosnippet>571</a>        <span class="kw">let </span>grade = ResponseClassifier::flesch_kincaid_grade(text);
-<a href=#572 id=572 data-nosnippet>572</a>        <span class="macro">assert!</span>(grade &gt;= <span class="number">0.0 </span>&amp;&amp; grade &lt;= <span class="number">20.0</span>);
+<a href=#572 id=572 data-nosnippet>572</a>        <span class="macro">assert!</span>((<span class="number">0.0</span>..=<span class="number">20.0</span>).contains(<span class="kw-2">&amp;</span>grade));
 <a href=#573 id=573 data-nosnippet>573</a>    }
 <a href=#574 id=574 data-nosnippet>574</a>
 <a href=#575 id=575 data-nosnippet>575</a>    <span class="attr">#[test]

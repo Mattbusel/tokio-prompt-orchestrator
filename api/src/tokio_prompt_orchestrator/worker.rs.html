@@ -2238,7 +2238,7 @@
 <a href=#2238 id=2238 data-nosnippet>2238</a>            <span class="kw">let </span>w = OpenAiWorker::new(<span class="string">"gpt-4"</span>)
 <a href=#2239 id=2239 data-nosnippet>2239</a>                .unwrap()
 <a href=#2240 id=2240 data-nosnippet>2240</a>                .with_max_tokens(<span class="number">1024</span>)
-<a href=#2241 id=2241 data-nosnippet>2241</a>                .with_base_url(<span class="kw-2">&amp;</span>server.uri());
+<a href=#2241 id=2241 data-nosnippet>2241</a>                .with_base_url(server.uri());
 <a href=#2242 id=2242 data-nosnippet>2242</a>            std::env::remove_var(<span class="string">"OPENAI_API_KEY"</span>);
 <a href=#2243 id=2243 data-nosnippet>2243</a>            w
 <a href=#2244 id=2244 data-nosnippet>2244</a>        };
@@ -2264,7 +2264,7 @@
 <a href=#2264 id=2264 data-nosnippet>2264</a>            <span class="kw">let </span>w = OpenAiWorker::new(<span class="string">"gpt-4"</span>)
 <a href=#2265 id=2265 data-nosnippet>2265</a>                .unwrap()
 <a href=#2266 id=2266 data-nosnippet>2266</a>                .with_temperature(<span class="number">0.3</span>)
-<a href=#2267 id=2267 data-nosnippet>2267</a>                .with_base_url(<span class="kw-2">&amp;</span>server.uri());
+<a href=#2267 id=2267 data-nosnippet>2267</a>                .with_base_url(server.uri());
 <a href=#2268 id=2268 data-nosnippet>2268</a>            std::env::remove_var(<span class="string">"OPENAI_API_KEY"</span>);
 <a href=#2269 id=2269 data-nosnippet>2269</a>            w
 <a href=#2270 id=2270 data-nosnippet>2270</a>        };
@@ -2446,7 +2446,7 @@
 <a href=#2446 id=2446 data-nosnippet>2446</a>            <span class="kw">let </span>w = AnthropicWorker::new(<span class="string">"claude-instant-1-2"</span>)
 <a href=#2447 id=2447 data-nosnippet>2447</a>                .unwrap()
 <a href=#2448 id=2448 data-nosnippet>2448</a>                .with_max_tokens(<span class="number">2048</span>)
-<a href=#2449 id=2449 data-nosnippet>2449</a>                .with_base_url(<span class="kw-2">&amp;</span>server.uri());
+<a href=#2449 id=2449 data-nosnippet>2449</a>                .with_base_url(server.uri());
 <a href=#2450 id=2450 data-nosnippet>2450</a>            std::env::remove_var(<span class="string">"ANTHROPIC_API_KEY"</span>);
 <a href=#2451 id=2451 data-nosnippet>2451</a>            w
 <a href=#2452 id=2452 data-nosnippet>2452</a>        };

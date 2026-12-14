@@ -410,7 +410,7 @@
 <a href=#410 id=410 data-nosnippet>410</a>    <span class="attr">#[tokio::test]
 <a href=#411 id=411 data-nosnippet>411</a>    </span><span class="kw">async fn </span>test_spawn_fleet_creates_correct_count() {
 <a href=#412 id=412 data-nosnippet>412</a>        <span class="kw">let </span>dir = tempfile::tempdir()
-<a href=#413 id=413 data-nosnippet>413</a>            .unwrap_or_else(|<span class="kw">_</span>| tempfile::tempdir().map_err(|e| e).ok().unwrap());
+<a href=#413 id=413 data-nosnippet>413</a>            .unwrap_or_else(|<span class="kw">_</span>| tempfile::tempdir().ok().unwrap());
 <a href=#414 id=414 data-nosnippet>414</a>        <span class="kw">let </span>config = Arc::new(CoordinationConfig {
 <a href=#415 id=415 data-nosnippet>415</a>            agent_count: <span class="number">3</span>,
 <a href=#416 id=416 data-nosnippet>416</a>            lock_dir: dir.path().join(<span class="string">"locks"</span>),
@@ -440,7 +440,7 @@
 <a href=#440 id=440 data-nosnippet>440</a>    <span class="attr">#[tokio::test]
 <a href=#441 id=441 data-nosnippet>441</a>    </span><span class="kw">async fn </span>test_spawn_fleet_n_overrides_count() {
 <a href=#442 id=442 data-nosnippet>442</a>        <span class="kw">let </span>dir = tempfile::tempdir()
-<a href=#443 id=443 data-nosnippet>443</a>            .unwrap_or_else(|<span class="kw">_</span>| tempfile::tempdir().map_err(|e| e).ok().unwrap());
+<a href=#443 id=443 data-nosnippet>443</a>            .unwrap_or_else(|<span class="kw">_</span>| tempfile::tempdir().ok().unwrap());
 <a href=#444 id=444 data-nosnippet>444</a>        <span class="kw">let </span>config = Arc::new(CoordinationConfig {
 <a href=#445 id=445 data-nosnippet>445</a>            agent_count: <span class="number">2</span>,
 <a href=#446 id=446 data-nosnippet>446</a>            lock_dir: dir.path().join(<span class="string">"locks"</span>),
@@ -462,7 +462,7 @@
 <a href=#462 id=462 data-nosnippet>462</a>    <span class="attr">#[tokio::test]
 <a href=#463 id=463 data-nosnippet>463</a>    </span><span class="kw">async fn </span>test_agent_loop_with_no_tasks_exits_immediately() {
 <a href=#464 id=464 data-nosnippet>464</a>        <span class="kw">let </span>dir = tempfile::tempdir()
-<a href=#465 id=465 data-nosnippet>465</a>            .unwrap_or_else(|<span class="kw">_</span>| tempfile::tempdir().map_err(|e| e).ok().unwrap());
+<a href=#465 id=465 data-nosnippet>465</a>            .unwrap_or_else(|<span class="kw">_</span>| tempfile::tempdir().ok().unwrap());
 <a href=#466 id=466 data-nosnippet>466</a>        <span class="kw">let </span>config = Arc::new(CoordinationConfig {
 <a href=#467 id=467 data-nosnippet>467</a>            lock_dir: dir.path().join(<span class="string">"locks"</span>),
 <a href=#468 id=468 data-nosnippet>468</a>            claude_bin: PathBuf::from(<span class="string">"echo"</span>),
@@ -501,7 +501,7 @@
 <a href=#501 id=501 data-nosnippet>501</a>    <span class="attr">#[tokio::test]
 <a href=#502 id=502 data-nosnippet>502</a>    </span><span class="kw">async fn </span>test_fleet_with_echo_tasks_completes() {
 <a href=#503 id=503 data-nosnippet>503</a>        <span class="kw">let </span>dir = tempfile::tempdir()
-<a href=#504 id=504 data-nosnippet>504</a>            .unwrap_or_else(|<span class="kw">_</span>| tempfile::tempdir().map_err(|e| e).ok().unwrap());
+<a href=#504 id=504 data-nosnippet>504</a>            .unwrap_or_else(|<span class="kw">_</span>| tempfile::tempdir().ok().unwrap());
 <a href=#505 id=505 data-nosnippet>505</a>        <span class="kw">let </span>config = Arc::new(CoordinationConfig {
 <a href=#506 id=506 data-nosnippet>506</a>            agent_count: <span class="number">2</span>,
 <a href=#507 id=507 data-nosnippet>507</a>            lock_dir: dir.path().join(<span class="string">"locks"</span>),

@@ -2054,7 +2054,7 @@
 <a href=#2054 id=2054 data-nosnippet>2054</a>
 <a href=#2055 id=2055 data-nosnippet>2055</a>        <span class="kw">let </span>request = make_test_request(<span class="string">"test-123"</span>, <span class="string">"req-001"</span>, <span class="string">"Hello world"</span>);
 <a href=#2056 id=2056 data-nosnippet>2056</a>
-<a href=#2057 id=2057 data-nosnippet>2057</a>        handles.input_tx.send(request).<span class="kw">await</span>.unwrap_or_else(|<span class="kw">_</span>| ());
+<a href=#2057 id=2057 data-nosnippet>2057</a>        handles.input_tx.send(request).<span class="kw">await</span>.unwrap_or(());
 <a href=#2058 id=2058 data-nosnippet>2058</a>        drop(handles.input_tx); <span class="comment">// Close input to trigger shutdown
 <a href=#2059 id=2059 data-nosnippet>2059</a>
 <a href=#2060 id=2060 data-nosnippet>2060</a>        // Wait for pipeline to drain
@@ -2075,7 +2075,7 @@
 <a href=#2075 id=2075 data-nosnippet>2075</a>        <span class="kw">for </span>i <span class="kw">in </span><span class="number">0</span>..<span class="number">5 </span>{
 <a href=#2076 id=2076 data-nosnippet>2076</a>            <span class="kw">let </span>request =
 <a href=#2077 id=2077 data-nosnippet>2077</a>                make_test_request(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"session-{i}"</span>), <span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"req-{i}"</span>), <span class="string">"test input"</span>);
-<a href=#2078 id=2078 data-nosnippet>2078</a>            handles.input_tx.send(request).<span class="kw">await</span>.unwrap_or_else(|<span class="kw">_</span>| ());
+<a href=#2078 id=2078 data-nosnippet>2078</a>            handles.input_tx.send(request).<span class="kw">await</span>.unwrap_or(());
 <a href=#2079 id=2079 data-nosnippet>2079</a>        }
 <a href=#2080 id=2080 data-nosnippet>2080</a>
 <a href=#2081 id=2081 data-nosnippet>2081</a>        drop(handles.input_tx);
@@ -2089,7 +2089,7 @@
 <a href=#2089 id=2089 data-nosnippet>2089</a>
 <a href=#2090 id=2090 data-nosnippet>2090</a>        <span class="kw">let </span>request = make_test_request(<span class="string">"s1"</span>, <span class="string">"req-propagation-test"</span>, <span class="string">"propagation test"</span>);
 <a href=#2091 id=2091 data-nosnippet>2091</a>
-<a href=#2092 id=2092 data-nosnippet>2092</a>        handles.input_tx.send(request).<span class="kw">await</span>.unwrap_or_else(|<span class="kw">_</span>| ());
+<a href=#2092 id=2092 data-nosnippet>2092</a>        handles.input_tx.send(request).<span class="kw">await</span>.unwrap_or(());
 <a href=#2093 id=2093 data-nosnippet>2093</a>        drop(handles.input_tx);
 <a href=#2094 id=2094 data-nosnippet>2094</a>        tokio::time::sleep(tokio::time::Duration::from_millis(<span class="number">200</span>)).<span class="kw">await</span>;
 <a href=#2095 id=2095 data-nosnippet>2095</a>    }
@@ -2113,7 +2113,7 @@
 <a href=#2113 id=2113 data-nosnippet>2113</a>        <span class="kw">let </span>handles = spawn_pipeline(worker);
 <a href=#2114 id=2114 data-nosnippet>2114</a>
 <a href=#2115 id=2115 data-nosnippet>2115</a>        <span class="kw">let </span>request = make_test_request(<span class="string">"metrics-test"</span>, <span class="string">"req-metrics"</span>, <span class="string">"metrics test"</span>);
-<a href=#2116 id=2116 data-nosnippet>2116</a>        handles.input_tx.send(request).<span class="kw">await</span>.unwrap_or_else(|<span class="kw">_</span>| ());
+<a href=#2116 id=2116 data-nosnippet>2116</a>        handles.input_tx.send(request).<span class="kw">await</span>.unwrap_or(());
 <a href=#2117 id=2117 data-nosnippet>2117</a>        drop(handles.input_tx);
 <a href=#2118 id=2118 data-nosnippet>2118</a>        tokio::time::sleep(tokio::time::Duration::from_millis(<span class="number">200</span>)).<span class="kw">await</span>;
 <a href=#2119 id=2119 data-nosnippet>2119</a>
@@ -2135,7 +2135,7 @@
 <a href=#2135 id=2135 data-nosnippet>2135</a>        };
 <a href=#2136 id=2136 data-nosnippet>2136</a>
 <a href=#2137 id=2137 data-nosnippet>2137</a>        <span class="kw">let </span>request = make_test_request(<span class="string">"out-test"</span>, <span class="string">"req-out-1"</span>, <span class="string">"hello output"</span>);
-<a href=#2138 id=2138 data-nosnippet>2138</a>        handles.input_tx.send(request).<span class="kw">await</span>.unwrap_or_else(|<span class="kw">_</span>| ());
+<a href=#2138 id=2138 data-nosnippet>2138</a>        handles.input_tx.send(request).<span class="kw">await</span>.unwrap_or(());
 <a href=#2139 id=2139 data-nosnippet>2139</a>
 <a href=#2140 id=2140 data-nosnippet>2140</a>        <span class="comment">// Wait for result with timeout
 <a href=#2141 id=2141 data-nosnippet>2141</a>        </span><span class="kw">let </span>result =
@@ -2169,7 +2169,7 @@
 <a href=#2169 id=2169 data-nosnippet>2169</a>                <span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"req-nc-{i}"</span>),
 <a href=#2170 id=2170 data-nosnippet>2170</a>                <span class="string">"ignore output"</span>,
 <a href=#2171 id=2171 data-nosnippet>2171</a>            );
-<a href=#2172 id=2172 data-nosnippet>2172</a>            handles.input_tx.send(request).<span class="kw">await</span>.unwrap_or_else(|<span class="kw">_</span>| ());
+<a href=#2172 id=2172 data-nosnippet>2172</a>            handles.input_tx.send(request).<span class="kw">await</span>.unwrap_or(());
 <a href=#2173 id=2173 data-nosnippet>2173</a>        }
 <a href=#2174 id=2174 data-nosnippet>2174</a>
 <a href=#2175 id=2175 data-nosnippet>2175</a>        drop(handles.input_tx);

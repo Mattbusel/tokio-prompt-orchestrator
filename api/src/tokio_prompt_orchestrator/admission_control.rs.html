@@ -427,17 +427,16 @@
 <a href=#427 id=427 data-nosnippet>427</a>            multiplicative_decrease: <span class="number">0.9</span>,
 <a href=#428 id=428 data-nosnippet>428</a>            gradient_threshold: <span class="number">10.0</span>, <span class="comment">// high threshold: never overload
 <a href=#429 id=429 data-nosnippet>429</a>            </span>latency_ewma_alpha: <span class="number">0.5</span>,
-<a href=#430 id=430 data-nosnippet>430</a>            ..Default::default()
-<a href=#431 id=431 data-nosnippet>431</a>        });
-<a href=#432 id=432 data-nosnippet>432</a>        <span class="kw">for _ in </span><span class="number">0</span>..<span class="number">20 </span>{
-<a href=#433 id=433 data-nosnippet>433</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(g) = ctrl.try_acquire() {
-<a href=#434 id=434 data-nosnippet>434</a>                g.success();
-<a href=#435 id=435 data-nosnippet>435</a>            } <span class="kw">else </span>{
-<a href=#436 id=436 data-nosnippet>436</a>                ctrl.on_success();
-<a href=#437 id=437 data-nosnippet>437</a>            }
-<a href=#438 id=438 data-nosnippet>438</a>        }
-<a href=#439 id=439 data-nosnippet>439</a>        <span class="comment">// Limit should have grown well above min.
-<a href=#440 id=440 data-nosnippet>440</a>        </span><span class="macro">assert!</span>(ctrl.current_limit() &gt; <span class="number">4</span>);
-<a href=#441 id=441 data-nosnippet>441</a>    }
-<a href=#442 id=442 data-nosnippet>442</a>}
+<a href=#430 id=430 data-nosnippet>430</a>        });
+<a href=#431 id=431 data-nosnippet>431</a>        <span class="kw">for _ in </span><span class="number">0</span>..<span class="number">20 </span>{
+<a href=#432 id=432 data-nosnippet>432</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(g) = ctrl.try_acquire() {
+<a href=#433 id=433 data-nosnippet>433</a>                g.success();
+<a href=#434 id=434 data-nosnippet>434</a>            } <span class="kw">else </span>{
+<a href=#435 id=435 data-nosnippet>435</a>                ctrl.on_success();
+<a href=#436 id=436 data-nosnippet>436</a>            }
+<a href=#437 id=437 data-nosnippet>437</a>        }
+<a href=#438 id=438 data-nosnippet>438</a>        <span class="comment">// Limit should have grown well above min.
+<a href=#439 id=439 data-nosnippet>439</a>        </span><span class="macro">assert!</span>(ctrl.current_limit() &gt; <span class="number">4</span>);
+<a href=#440 id=440 data-nosnippet>440</a>    }
+<a href=#441 id=441 data-nosnippet>441</a>}
 </code></pre></div></section></main></body></html>

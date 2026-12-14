@@ -1393,7 +1393,7 @@
 <a href=#1393 id=1393 data-nosnippet>1393</a>        tokio::time::sleep(Duration::from_millis(<span class="number">20</span>)).<span class="kw">await</span>;
 <a href=#1394 id=1394 data-nosnippet>1394</a>        drop(token);
 <a href=#1395 id=1395 data-nosnippet>1395</a>        <span class="kw">let </span>got = waiter.<span class="kw">await</span>.ok().flatten();
-<a href=#1396 id=1396 data-nosnippet>1396</a>        <span class="macro">assert!</span>(got.as_deref().map_or(<span class="bool-val">true</span>, is_cancelled_result), <span class="string">"got {got:?}"</span>);
+<a href=#1396 id=1396 data-nosnippet>1396</a>        <span class="macro">assert!</span>(got.as_deref().is_none_or(is_cancelled_result), <span class="string">"got {got:?}"</span>);
 <a href=#1397 id=1397 data-nosnippet>1397</a>        <span class="macro">assert!</span>(<span class="macro">matches!</span>(
 <a href=#1398 id=1398 data-nosnippet>1398</a>            dedup.check_and_register(<span class="string">"k"</span>).<span class="kw">await</span>,
 <a href=#1399 id=1399 data-nosnippet>1399</a>            DeduplicationResult::New(<span class="kw">_</span>)

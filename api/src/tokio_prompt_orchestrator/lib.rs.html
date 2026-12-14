@@ -1190,7 +1190,7 @@
 <a href=#1190 id=1190 data-nosnippet>1190</a>            .with(fmt::layer().json().with_writer(writer).with_target(<span class="bool-val">false</span>));
 <a href=#1191 id=1191 data-nosnippet>1191</a>
 <a href=#1192 id=1192 data-nosnippet>1192</a>        <span class="comment">// Use a local dispatcher so this test doesn't interfere with globals.
-<a href=#1193 id=1193 data-nosnippet>1193</a>        </span><span class="kw">let </span>_guard = tracing::subscriber::with_default(subscriber, || {
+<a href=#1193 id=1193 data-nosnippet>1193</a>        </span>tracing::subscriber::with_default(subscriber, || {
 <a href=#1194 id=1194 data-nosnippet>1194</a>            <span class="macro">tracing::info!</span>(
 <a href=#1195 id=1195 data-nosnippet>1195</a>                stage = <span class="string">"rag"</span>,
 <a href=#1196 id=1196 data-nosnippet>1196</a>                session_id = <span class="string">"s1"</span>,
