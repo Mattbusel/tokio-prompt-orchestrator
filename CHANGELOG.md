@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `cargo clippy --all-targets -- -D warnings` passes: tests, examples and benches had 30
+  lints (unneeded closures in `unwrap_or_else`, `assert!(false)` instead of `panic!`, futures
+  dropped with `let _`, a needless range loop in `examples/metrics_demo.rs`). CI now runs
+  clippy over every target, so they cannot come back.
+- Security audit is green again: `Cargo.lock` takes `cookie` 0.18.4 (RUSTSEC-2026-0594),
+  `serde_json` 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650) and `url` 2.5.9
+  (RUSTSEC-2026-0592). RUSTSEC-2026-0620 (`curve25519-dalek` AVX-512 backend) is reached only
+  through the optional `distributed` feature (`async-nats` -> `nkeys` 0.4), and no
+  `async-nats` release takes a fixed version yet; the CI audit ignores it with that reason.
+
 ## [3.0.0] - 2026-11-19
 
 You pay for the same prompt twice. 3.0 makes that the exception you ask for, caps retries in
