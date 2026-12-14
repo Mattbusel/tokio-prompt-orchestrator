@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797256298873,
+  "lastUpdate": 1797257715265,
   "repoUrl": "https://github.com/Mattbusel/tokio-prompt-orchestrator",
   "entries": {
     "Pipeline Benchmarks": [
@@ -3760,6 +3760,88 @@ window.BENCHMARK_DATA = {
           {
             "name": "send_with_shed_normal",
             "value": 128,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "shard_session",
+            "value": 9,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "session_id_creation",
+            "value": 10,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matt@busel.dev",
+            "name": "Matt Busel"
+          },
+          "committer": {
+            "email": "matt@busel.dev",
+            "name": "Matt Busel"
+          },
+          "distinct": true,
+          "id": "6bc90a92677bdb7ecc6620ec79d2123735d88c7d",
+          "message": "3.1.1: self-serve router keys: --help, spend_router docs and KEY_URL point at checkout; 401/403/429 from the router say where to get a key",
+          "timestamp": "2026-12-14T09:11:39-05:00",
+          "tree_id": "bfcbb81ad9f5239ac85d66c9856dca3335aa1fc3",
+          "url": "https://github.com/Mattbusel/tokio-prompt-orchestrator/commit/6bc90a92677bdb7ecc6620ec79d2123735d88c7d"
+        },
+        "date": 1797257711740,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "full_pipeline_echo_worker",
+            "value": 11232287,
+            "range": "± 123841",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/10",
+            "value": 51215672,
+            "range": "± 66169",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/50",
+            "value": 51322956,
+            "range": "± 173963",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/100",
+            "value": 51202952,
+            "range": "± 229129",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/512",
+            "value": 21637,
+            "range": "± 618",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/1024",
+            "value": 21700,
+            "range": "± 499",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/2048",
+            "value": 21947,
+            "range": "± 4657",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "send_with_shed_normal",
+            "value": 127,
             "range": "± 1",
             "unit": "ns/iter"
           },
