@@ -14,254 +14,262 @@
 <a href=#14 id=14 data-nosnippet>14</a>//! Nothing changes unless a client asks for `tensorust/auto`. Without a key the
 <a href=#15 id=15 data-nosnippet>15</a>//! router answers in a rate-limited evaluation mode; with `TENSORUST_ROUTER_KEY`
 <a href=#16 id=16 data-nosnippet>16</a>//! set, the orchestrator reports each routed call's token counts so the savings
-<a href=#17 id=17 data-nosnippet>17</a>//! are measured (the router's fee is a share of measured savings; see its page
-<a href=#18 id=18 data-nosnippet>18</a>//! for pricing). If the router cannot be reached within the timeout, the request
-<a href=#19 id=19 data-nosnippet>19</a>//! goes to the baseline model (or the first configured one), so routing never
-<a href=#20 id=20 data-nosnippet>20</a>//! makes a request fail.
-<a href=#21 id=21 data-nosnippet>21</a>//!
-<a href=#22 id=22 data-nosnippet>22</a>//! | Variable | Meaning | Default |
-<a href=#23 id=23 data-nosnippet>23</a>//! |---|---|---|
-<a href=#24 id=24 data-nosnippet>24</a>//! | `TENSORUST_ROUTER_KEY` | `trk_...` key; enables measured savings | unset (evaluation mode) |
-<a href=#25 id=25 data-nosnippet>25</a>//! | `TENSORUST_ROUTER_URL` | router base URL | `https://router.tensorust.com` |
-<a href=#26 id=26 data-nosnippet>26</a>//! | `TENSORUST_ROUTER_LAMBDA` | cost weight; higher saves more | router default |
-<a href=#27 id=27 data-nosnippet>27</a>//!
-<a href=#28 id=28 data-nosnippet>28</a>//! A client can name the model it would otherwise have used in the
-<a href=#29 id=29 data-nosnippet>29</a>//! `x-tensorust-baseline` header; without it the server's `--model` is the
-<a href=#30 id=30 data-nosnippet>30</a>//! baseline. The chosen model is returned in the response's `model` field and
-<a href=#31 id=31 data-nosnippet>31</a>//! the decision id in `x-tensorust-decision`.
-<a href=#32 id=32 data-nosnippet>32</a>//!
-<a href=#33 id=33 data-nosnippet>33</a>//! [Tensorust spend router]: https://router.tensorust.com
-<a href=#34 id=34 data-nosnippet>34</a>
-<a href=#35 id=35 data-nosnippet>35</a></span><span class="kw">use </span>std::sync::OnceLock;
-<a href=#36 id=36 data-nosnippet>36</a><span class="kw">use </span>std::time::Duration;
-<a href=#37 id=37 data-nosnippet>37</a>
-<a href=#38 id=38 data-nosnippet>38</a><span class="kw">use </span>serde::Deserialize;
-<a href=#39 id=39 data-nosnippet>39</a><span class="kw">use </span>serde_json::Value;
-<a href=#40 id=40 data-nosnippet>40</a>
-<a href=#41 id=41 data-nosnippet>41</a><span class="doccomment">/// The model name that asks the orchestrator to let the spend router choose.
-<a href=#42 id=42 data-nosnippet>42</a></span><span class="kw">pub const </span>AUTO_MODEL: <span class="kw-2">&amp;</span>str = <span class="string">"tensorust/auto"</span>;
-<a href=#43 id=43 data-nosnippet>43</a>
-<a href=#44 id=44 data-nosnippet>44</a><span class="doccomment">/// Default router base URL.
-<a href=#45 id=45 data-nosnippet>45</a></span><span class="kw">pub const </span>DEFAULT_URL: <span class="kw-2">&amp;</span>str = <span class="string">"https://router.tensorust.com"</span>;
-<a href=#46 id=46 data-nosnippet>46</a>
-<a href=#47 id=47 data-nosnippet>47</a><span class="doccomment">/// How long a routing decision may take before the default route is used.
-<a href=#48 id=48 data-nosnippet>48</a></span><span class="kw">pub const </span>ROUTE_TIMEOUT: Duration = Duration::from_secs(<span class="number">3</span>);
-<a href=#49 id=49 data-nosnippet>49</a>
-<a href=#50 id=50 data-nosnippet>50</a><span class="doccomment">/// `true` when `model` asks for spend-router routing.
-<a href=#51 id=51 data-nosnippet>51</a></span><span class="kw">pub fn </span>is_auto(model: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;) -&gt; bool {
-<a href=#52 id=52 data-nosnippet>52</a>    model.is_some_and(|m| m.trim().eq_ignore_ascii_case(AUTO_MODEL))
-<a href=#53 id=53 data-nosnippet>53</a>}
+<a href=#17 id=17 data-nosnippet>17</a>//! are measured. Keys are self-serve: [subscribe] (Pro, $99/month, 250,000
+<a href=#18 id=18 data-nosnippet>18</a>//! routed requests) and the key is shown as soon as checkout completes.
+<a href=#19 id=19 data-nosnippet>19</a>//! If the router cannot be reached within the timeout, the request
+<a href=#20 id=20 data-nosnippet>20</a>//! goes to the baseline model (or the first configured one), so routing never
+<a href=#21 id=21 data-nosnippet>21</a>//! makes a request fail.
+<a href=#22 id=22 data-nosnippet>22</a>//!
+<a href=#23 id=23 data-nosnippet>23</a>//! | Variable | Meaning | Default |
+<a href=#24 id=24 data-nosnippet>24</a>//! |---|---|---|
+<a href=#25 id=25 data-nosnippet>25</a>//! | `TENSORUST_ROUTER_KEY` | `trk_...` key; enables measured savings | unset (evaluation mode) |
+<a href=#26 id=26 data-nosnippet>26</a>//! | `TENSORUST_ROUTER_URL` | router base URL | `https://router.tensorust.com` |
+<a href=#27 id=27 data-nosnippet>27</a>//! | `TENSORUST_ROUTER_LAMBDA` | cost weight; higher saves more | router default |
+<a href=#28 id=28 data-nosnippet>28</a>//!
+<a href=#29 id=29 data-nosnippet>29</a>//! A client can name the model it would otherwise have used in the
+<a href=#30 id=30 data-nosnippet>30</a>//! `x-tensorust-baseline` header; without it the server's `--model` is the
+<a href=#31 id=31 data-nosnippet>31</a>//! baseline. The chosen model is returned in the response's `model` field and
+<a href=#32 id=32 data-nosnippet>32</a>//! the decision id in `x-tensorust-decision`.
+<a href=#33 id=33 data-nosnippet>33</a>//!
+<a href=#34 id=34 data-nosnippet>34</a>//! [Tensorust spend router]: https://router.tensorust.com
+<a href=#35 id=35 data-nosnippet>35</a>//! [subscribe]: https://router.tensorust.com/api/checkout?plan=pro&amp;channel=tokio-prompt-orchestrator
+<a href=#36 id=36 data-nosnippet>36</a>
+<a href=#37 id=37 data-nosnippet>37</a></span><span class="kw">use </span>std::sync::OnceLock;
+<a href=#38 id=38 data-nosnippet>38</a><span class="kw">use </span>std::time::Duration;
+<a href=#39 id=39 data-nosnippet>39</a>
+<a href=#40 id=40 data-nosnippet>40</a><span class="kw">use </span>serde::Deserialize;
+<a href=#41 id=41 data-nosnippet>41</a><span class="kw">use </span>serde_json::Value;
+<a href=#42 id=42 data-nosnippet>42</a>
+<a href=#43 id=43 data-nosnippet>43</a><span class="doccomment">/// The model name that asks the orchestrator to let the spend router choose.
+<a href=#44 id=44 data-nosnippet>44</a></span><span class="kw">pub const </span>AUTO_MODEL: <span class="kw-2">&amp;</span>str = <span class="string">"tensorust/auto"</span>;
+<a href=#45 id=45 data-nosnippet>45</a>
+<a href=#46 id=46 data-nosnippet>46</a><span class="doccomment">/// Where to get a `TENSORUST_ROUTER_KEY` (Stripe Checkout; the key is shown on completion).
+<a href=#47 id=47 data-nosnippet>47</a></span><span class="kw">pub const </span>KEY_URL: <span class="kw-2">&amp;</span>str = <span class="string">"https://router.tensorust.com/api/checkout?plan=pro&amp;channel=tokio-prompt-orchestrator"</span>;
+<a href=#48 id=48 data-nosnippet>48</a>
+<a href=#49 id=49 data-nosnippet>49</a><span class="doccomment">/// Default router base URL.
+<a href=#50 id=50 data-nosnippet>50</a></span><span class="kw">pub const </span>DEFAULT_URL: <span class="kw-2">&amp;</span>str = <span class="string">"https://router.tensorust.com"</span>;
+<a href=#51 id=51 data-nosnippet>51</a>
+<a href=#52 id=52 data-nosnippet>52</a><span class="doccomment">/// How long a routing decision may take before the default route is used.
+<a href=#53 id=53 data-nosnippet>53</a></span><span class="kw">pub const </span>ROUTE_TIMEOUT: Duration = Duration::from_secs(<span class="number">3</span>);
 <a href=#54 id=54 data-nosnippet>54</a>
-<a href=#55 id=55 data-nosnippet>55</a><span class="doccomment">/// One routing decision.
-<a href=#56 id=56 data-nosnippet>56</a></span><span class="attr">#[derive(Debug, Clone, PartialEq)]
-<a href=#57 id=57 data-nosnippet>57</a></span><span class="kw">pub struct </span>RouteDecision {
-<a href=#58 id=58 data-nosnippet>58</a>    <span class="doccomment">/// Router decision id (`dec_...`), used to report usage.
-<a href=#59 id=59 data-nosnippet>59</a>    </span><span class="kw">pub </span>decision_id: String,
-<a href=#60 id=60 data-nosnippet>60</a>    <span class="doccomment">/// The chosen model, as one of the candidate names that were sent.
-<a href=#61 id=61 data-nosnippet>61</a>    </span><span class="kw">pub </span>model: String,
-<a href=#62 id=62 data-nosnippet>62</a>}
-<a href=#63 id=63 data-nosnippet>63</a>
-<a href=#64 id=64 data-nosnippet>64</a><span class="attr">#[derive(Deserialize)]
-<a href=#65 id=65 data-nosnippet>65</a></span><span class="kw">struct </span>RouteReply {
-<a href=#66 id=66 data-nosnippet>66</a>    decision_id: String,
-<a href=#67 id=67 data-nosnippet>67</a>    model: String,
-<a href=#68 id=68 data-nosnippet>68</a>    <span class="attr">#[serde(default)]
-<a href=#69 id=69 data-nosnippet>69</a>    </span>requested_model: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#70 id=70 data-nosnippet>70</a>}
-<a href=#71 id=71 data-nosnippet>71</a>
-<a href=#72 id=72 data-nosnippet>72</a><span class="doccomment">/// Router settings, read from the environment.
-<a href=#73 id=73 data-nosnippet>73</a></span><span class="attr">#[derive(Debug, Clone)]
-<a href=#74 id=74 data-nosnippet>74</a></span><span class="kw">pub struct </span>RouterConfig {
-<a href=#75 id=75 data-nosnippet>75</a>    <span class="doccomment">/// Base URL, without a trailing slash.
-<a href=#76 id=76 data-nosnippet>76</a>    </span><span class="kw">pub </span>url: String,
-<a href=#77 id=77 data-nosnippet>77</a>    <span class="doccomment">/// API key, if any.
-<a href=#78 id=78 data-nosnippet>78</a>    </span><span class="kw">pub </span>key: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#79 id=79 data-nosnippet>79</a>    <span class="doccomment">/// Optional cost weight.
-<a href=#80 id=80 data-nosnippet>80</a>    </span><span class="kw">pub </span>lambda: <span class="prelude-ty">Option</span>&lt;f64&gt;,
-<a href=#81 id=81 data-nosnippet>81</a>}
-<a href=#82 id=82 data-nosnippet>82</a>
-<a href=#83 id=83 data-nosnippet>83</a><span class="kw">impl </span>RouterConfig {
-<a href=#84 id=84 data-nosnippet>84</a>    <span class="doccomment">/// Read `TENSORUST_ROUTER_URL`, `TENSORUST_ROUTER_KEY` and `TENSORUST_ROUTER_LAMBDA`.
-<a href=#85 id=85 data-nosnippet>85</a>    </span><span class="kw">pub fn </span>from_env() -&gt; <span class="self">Self </span>{
-<a href=#86 id=86 data-nosnippet>86</a>        <span class="kw">let </span>var = |k: <span class="kw-2">&amp;</span>str| std::env::var(k).ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
-<a href=#87 id=87 data-nosnippet>87</a>        <span class="self">Self </span>{
-<a href=#88 id=88 data-nosnippet>88</a>            url: var(<span class="string">"TENSORUST_ROUTER_URL"</span>)
-<a href=#89 id=89 data-nosnippet>89</a>                .unwrap_or_else(|| DEFAULT_URL.to_string())
-<a href=#90 id=90 data-nosnippet>90</a>                .trim_end_matches(<span class="string">'/'</span>)
-<a href=#91 id=91 data-nosnippet>91</a>                .to_string(),
-<a href=#92 id=92 data-nosnippet>92</a>            key: var(<span class="string">"TENSORUST_ROUTER_KEY"</span>),
-<a href=#93 id=93 data-nosnippet>93</a>            lambda: var(<span class="string">"TENSORUST_ROUTER_LAMBDA"</span>).and_then(|v| v.parse().ok()),
-<a href=#94 id=94 data-nosnippet>94</a>        }
-<a href=#95 id=95 data-nosnippet>95</a>    }
-<a href=#96 id=96 data-nosnippet>96</a>}
-<a href=#97 id=97 data-nosnippet>97</a>
-<a href=#98 id=98 data-nosnippet>98</a><span class="kw">fn </span>client() -&gt; <span class="kw-2">&amp;</span><span class="lifetime">'static </span>reqwest::Client {
-<a href=#99 id=99 data-nosnippet>99</a>    <span class="kw">static </span>CLIENT: OnceLock&lt;reqwest::Client&gt; = OnceLock::new();
-<a href=#100 id=100 data-nosnippet>100</a>    CLIENT.get_or_init(|| {
-<a href=#101 id=101 data-nosnippet>101</a>        reqwest::Client::builder()
-<a href=#102 id=102 data-nosnippet>102</a>            .timeout(ROUTE_TIMEOUT)
-<a href=#103 id=103 data-nosnippet>103</a>            .build()
-<a href=#104 id=104 data-nosnippet>104</a>            .unwrap_or_default()
-<a href=#105 id=105 data-nosnippet>105</a>    })
-<a href=#106 id=106 data-nosnippet>106</a>}
-<a href=#107 id=107 data-nosnippet>107</a>
-<a href=#108 id=108 data-nosnippet>108</a><span class="doccomment">/// The JSON body of a route request.
-<a href=#109 id=109 data-nosnippet>109</a></span><span class="kw">pub fn </span>route_body(messages: <span class="kw-2">&amp;</span>[Value], candidates: <span class="kw-2">&amp;</span>[String], baseline: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;, lambda: <span class="prelude-ty">Option</span>&lt;f64&gt;) -&gt; Value {
-<a href=#110 id=110 data-nosnippet>110</a>    <span class="kw">let </span><span class="kw-2">mut </span>body = <span class="macro">serde_json::json!</span>({ <span class="string">"messages"</span>: messages, <span class="string">"models"</span>: candidates });
-<a href=#111 id=111 data-nosnippet>111</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(b) = baseline {
-<a href=#112 id=112 data-nosnippet>112</a>        body[<span class="string">"baseline"</span>] = Value::from(b);
-<a href=#113 id=113 data-nosnippet>113</a>    }
-<a href=#114 id=114 data-nosnippet>114</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(l) = lambda {
-<a href=#115 id=115 data-nosnippet>115</a>        body[<span class="string">"lambda"</span>] = Value::from(l);
-<a href=#116 id=116 data-nosnippet>116</a>    }
-<a href=#117 id=117 data-nosnippet>117</a>    body
-<a href=#118 id=118 data-nosnippet>118</a>}
-<a href=#119 id=119 data-nosnippet>119</a>
-<a href=#120 id=120 data-nosnippet>120</a><span class="doccomment">/// Map the router's answer back to one of `candidates`: the name as sent
-<a href=#121 id=121 data-nosnippet>121</a>/// (`requested_model`), the router id, or its last path segment.
-<a href=#122 id=122 data-nosnippet>122</a></span><span class="kw">fn </span>local_name(reply: <span class="kw-2">&amp;</span>RouteReply, candidates: <span class="kw-2">&amp;</span>[String]) -&gt; <span class="prelude-ty">Option</span>&lt;String&gt; {
-<a href=#123 id=123 data-nosnippet>123</a>    <span class="kw">let </span>tail = reply.model.rsplit(<span class="string">'/'</span>).next().unwrap_or(<span class="kw-2">&amp;</span>reply.model);
-<a href=#124 id=124 data-nosnippet>124</a>    [reply.requested_model.as_deref(), <span class="prelude-val">Some</span>(reply.model.as_str()), <span class="prelude-val">Some</span>(tail)]
-<a href=#125 id=125 data-nosnippet>125</a>        .into_iter()
-<a href=#126 id=126 data-nosnippet>126</a>        .flatten()
-<a href=#127 id=127 data-nosnippet>127</a>        .find_map(|name| candidates.iter().find(|c| c.eq_ignore_ascii_case(name)).cloned())
-<a href=#128 id=128 data-nosnippet>128</a>}
-<a href=#129 id=129 data-nosnippet>129</a>
-<a href=#130 id=130 data-nosnippet>130</a><span class="doccomment">/// Ask the router which of `candidates` should answer `messages`.
-<a href=#131 id=131 data-nosnippet>131</a></span><span class="kw">pub async fn </span>route(
-<a href=#132 id=132 data-nosnippet>132</a>    cfg: <span class="kw-2">&amp;</span>RouterConfig,
-<a href=#133 id=133 data-nosnippet>133</a>    messages: <span class="kw-2">&amp;</span>[Value],
-<a href=#134 id=134 data-nosnippet>134</a>    candidates: <span class="kw-2">&amp;</span>[String],
-<a href=#135 id=135 data-nosnippet>135</a>    baseline: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;,
-<a href=#136 id=136 data-nosnippet>136</a>) -&gt; <span class="prelude-ty">Result</span>&lt;RouteDecision, String&gt; {
-<a href=#137 id=137 data-nosnippet>137</a>    <span class="kw">if </span>candidates.len() &lt; <span class="number">2 </span>{
-<a href=#138 id=138 data-nosnippet>138</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"tensorust/auto needs at least two models to choose from (configure them with --models)"</span>.into());
-<a href=#139 id=139 data-nosnippet>139</a>    }
-<a href=#140 id=140 data-nosnippet>140</a>    <span class="kw">let </span><span class="kw-2">mut </span>req = client()
-<a href=#141 id=141 data-nosnippet>141</a>        .post(<span class="macro">format!</span>(<span class="string">"{}/v1/route"</span>, cfg.url))
-<a href=#142 id=142 data-nosnippet>142</a>        .json(<span class="kw-2">&amp;</span>route_body(messages, candidates, baseline, cfg.lambda));
-<a href=#143 id=143 data-nosnippet>143</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(key) = <span class="kw-2">&amp;</span>cfg.key {
-<a href=#144 id=144 data-nosnippet>144</a>        req = req.bearer_auth(key);
-<a href=#145 id=145 data-nosnippet>145</a>    }
-<a href=#146 id=146 data-nosnippet>146</a>    <span class="kw">let </span>resp = req.send().<span class="kw">await</span>.map_err(|e| <span class="macro">format!</span>(<span class="string">"spend router unreachable: {e}"</span>))<span class="question-mark">?</span>;
-<a href=#147 id=147 data-nosnippet>147</a>    <span class="kw">let </span>status = resp.status();
-<a href=#148 id=148 data-nosnippet>148</a>    <span class="kw">if </span>!status.is_success() {
-<a href=#149 id=149 data-nosnippet>149</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(<span class="string">"spend router answered {status}"</span>));
+<a href=#55 id=55 data-nosnippet>55</a><span class="doccomment">/// `true` when `model` asks for spend-router routing.
+<a href=#56 id=56 data-nosnippet>56</a></span><span class="kw">pub fn </span>is_auto(model: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;) -&gt; bool {
+<a href=#57 id=57 data-nosnippet>57</a>    model.is_some_and(|m| m.trim().eq_ignore_ascii_case(AUTO_MODEL))
+<a href=#58 id=58 data-nosnippet>58</a>}
+<a href=#59 id=59 data-nosnippet>59</a>
+<a href=#60 id=60 data-nosnippet>60</a><span class="doccomment">/// One routing decision.
+<a href=#61 id=61 data-nosnippet>61</a></span><span class="attr">#[derive(Debug, Clone, PartialEq)]
+<a href=#62 id=62 data-nosnippet>62</a></span><span class="kw">pub struct </span>RouteDecision {
+<a href=#63 id=63 data-nosnippet>63</a>    <span class="doccomment">/// Router decision id (`dec_...`), used to report usage.
+<a href=#64 id=64 data-nosnippet>64</a>    </span><span class="kw">pub </span>decision_id: String,
+<a href=#65 id=65 data-nosnippet>65</a>    <span class="doccomment">/// The chosen model, as one of the candidate names that were sent.
+<a href=#66 id=66 data-nosnippet>66</a>    </span><span class="kw">pub </span>model: String,
+<a href=#67 id=67 data-nosnippet>67</a>}
+<a href=#68 id=68 data-nosnippet>68</a>
+<a href=#69 id=69 data-nosnippet>69</a><span class="attr">#[derive(Deserialize)]
+<a href=#70 id=70 data-nosnippet>70</a></span><span class="kw">struct </span>RouteReply {
+<a href=#71 id=71 data-nosnippet>71</a>    decision_id: String,
+<a href=#72 id=72 data-nosnippet>72</a>    model: String,
+<a href=#73 id=73 data-nosnippet>73</a>    <span class="attr">#[serde(default)]
+<a href=#74 id=74 data-nosnippet>74</a>    </span>requested_model: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#75 id=75 data-nosnippet>75</a>}
+<a href=#76 id=76 data-nosnippet>76</a>
+<a href=#77 id=77 data-nosnippet>77</a><span class="doccomment">/// Router settings, read from the environment.
+<a href=#78 id=78 data-nosnippet>78</a></span><span class="attr">#[derive(Debug, Clone)]
+<a href=#79 id=79 data-nosnippet>79</a></span><span class="kw">pub struct </span>RouterConfig {
+<a href=#80 id=80 data-nosnippet>80</a>    <span class="doccomment">/// Base URL, without a trailing slash.
+<a href=#81 id=81 data-nosnippet>81</a>    </span><span class="kw">pub </span>url: String,
+<a href=#82 id=82 data-nosnippet>82</a>    <span class="doccomment">/// API key, if any.
+<a href=#83 id=83 data-nosnippet>83</a>    </span><span class="kw">pub </span>key: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#84 id=84 data-nosnippet>84</a>    <span class="doccomment">/// Optional cost weight.
+<a href=#85 id=85 data-nosnippet>85</a>    </span><span class="kw">pub </span>lambda: <span class="prelude-ty">Option</span>&lt;f64&gt;,
+<a href=#86 id=86 data-nosnippet>86</a>}
+<a href=#87 id=87 data-nosnippet>87</a>
+<a href=#88 id=88 data-nosnippet>88</a><span class="kw">impl </span>RouterConfig {
+<a href=#89 id=89 data-nosnippet>89</a>    <span class="doccomment">/// Read `TENSORUST_ROUTER_URL`, `TENSORUST_ROUTER_KEY` and `TENSORUST_ROUTER_LAMBDA`.
+<a href=#90 id=90 data-nosnippet>90</a>    </span><span class="kw">pub fn </span>from_env() -&gt; <span class="self">Self </span>{
+<a href=#91 id=91 data-nosnippet>91</a>        <span class="kw">let </span>var = |k: <span class="kw-2">&amp;</span>str| std::env::var(k).ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
+<a href=#92 id=92 data-nosnippet>92</a>        <span class="self">Self </span>{
+<a href=#93 id=93 data-nosnippet>93</a>            url: var(<span class="string">"TENSORUST_ROUTER_URL"</span>)
+<a href=#94 id=94 data-nosnippet>94</a>                .unwrap_or_else(|| DEFAULT_URL.to_string())
+<a href=#95 id=95 data-nosnippet>95</a>                .trim_end_matches(<span class="string">'/'</span>)
+<a href=#96 id=96 data-nosnippet>96</a>                .to_string(),
+<a href=#97 id=97 data-nosnippet>97</a>            key: var(<span class="string">"TENSORUST_ROUTER_KEY"</span>),
+<a href=#98 id=98 data-nosnippet>98</a>            lambda: var(<span class="string">"TENSORUST_ROUTER_LAMBDA"</span>).and_then(|v| v.parse().ok()),
+<a href=#99 id=99 data-nosnippet>99</a>        }
+<a href=#100 id=100 data-nosnippet>100</a>    }
+<a href=#101 id=101 data-nosnippet>101</a>}
+<a href=#102 id=102 data-nosnippet>102</a>
+<a href=#103 id=103 data-nosnippet>103</a><span class="kw">fn </span>client() -&gt; <span class="kw-2">&amp;</span><span class="lifetime">'static </span>reqwest::Client {
+<a href=#104 id=104 data-nosnippet>104</a>    <span class="kw">static </span>CLIENT: OnceLock&lt;reqwest::Client&gt; = OnceLock::new();
+<a href=#105 id=105 data-nosnippet>105</a>    CLIENT.get_or_init(|| {
+<a href=#106 id=106 data-nosnippet>106</a>        reqwest::Client::builder()
+<a href=#107 id=107 data-nosnippet>107</a>            .timeout(ROUTE_TIMEOUT)
+<a href=#108 id=108 data-nosnippet>108</a>            .build()
+<a href=#109 id=109 data-nosnippet>109</a>            .unwrap_or_default()
+<a href=#110 id=110 data-nosnippet>110</a>    })
+<a href=#111 id=111 data-nosnippet>111</a>}
+<a href=#112 id=112 data-nosnippet>112</a>
+<a href=#113 id=113 data-nosnippet>113</a><span class="doccomment">/// The JSON body of a route request.
+<a href=#114 id=114 data-nosnippet>114</a></span><span class="kw">pub fn </span>route_body(messages: <span class="kw-2">&amp;</span>[Value], candidates: <span class="kw-2">&amp;</span>[String], baseline: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;, lambda: <span class="prelude-ty">Option</span>&lt;f64&gt;) -&gt; Value {
+<a href=#115 id=115 data-nosnippet>115</a>    <span class="kw">let </span><span class="kw-2">mut </span>body = <span class="macro">serde_json::json!</span>({ <span class="string">"messages"</span>: messages, <span class="string">"models"</span>: candidates });
+<a href=#116 id=116 data-nosnippet>116</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(b) = baseline {
+<a href=#117 id=117 data-nosnippet>117</a>        body[<span class="string">"baseline"</span>] = Value::from(b);
+<a href=#118 id=118 data-nosnippet>118</a>    }
+<a href=#119 id=119 data-nosnippet>119</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(l) = lambda {
+<a href=#120 id=120 data-nosnippet>120</a>        body[<span class="string">"lambda"</span>] = Value::from(l);
+<a href=#121 id=121 data-nosnippet>121</a>    }
+<a href=#122 id=122 data-nosnippet>122</a>    body
+<a href=#123 id=123 data-nosnippet>123</a>}
+<a href=#124 id=124 data-nosnippet>124</a>
+<a href=#125 id=125 data-nosnippet>125</a><span class="doccomment">/// Map the router's answer back to one of `candidates`: the name as sent
+<a href=#126 id=126 data-nosnippet>126</a>/// (`requested_model`), the router id, or its last path segment.
+<a href=#127 id=127 data-nosnippet>127</a></span><span class="kw">fn </span>local_name(reply: <span class="kw-2">&amp;</span>RouteReply, candidates: <span class="kw-2">&amp;</span>[String]) -&gt; <span class="prelude-ty">Option</span>&lt;String&gt; {
+<a href=#128 id=128 data-nosnippet>128</a>    <span class="kw">let </span>tail = reply.model.rsplit(<span class="string">'/'</span>).next().unwrap_or(<span class="kw-2">&amp;</span>reply.model);
+<a href=#129 id=129 data-nosnippet>129</a>    [reply.requested_model.as_deref(), <span class="prelude-val">Some</span>(reply.model.as_str()), <span class="prelude-val">Some</span>(tail)]
+<a href=#130 id=130 data-nosnippet>130</a>        .into_iter()
+<a href=#131 id=131 data-nosnippet>131</a>        .flatten()
+<a href=#132 id=132 data-nosnippet>132</a>        .find_map(|name| candidates.iter().find(|c| c.eq_ignore_ascii_case(name)).cloned())
+<a href=#133 id=133 data-nosnippet>133</a>}
+<a href=#134 id=134 data-nosnippet>134</a>
+<a href=#135 id=135 data-nosnippet>135</a><span class="doccomment">/// Ask the router which of `candidates` should answer `messages`.
+<a href=#136 id=136 data-nosnippet>136</a></span><span class="kw">pub async fn </span>route(
+<a href=#137 id=137 data-nosnippet>137</a>    cfg: <span class="kw-2">&amp;</span>RouterConfig,
+<a href=#138 id=138 data-nosnippet>138</a>    messages: <span class="kw-2">&amp;</span>[Value],
+<a href=#139 id=139 data-nosnippet>139</a>    candidates: <span class="kw-2">&amp;</span>[String],
+<a href=#140 id=140 data-nosnippet>140</a>    baseline: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;,
+<a href=#141 id=141 data-nosnippet>141</a>) -&gt; <span class="prelude-ty">Result</span>&lt;RouteDecision, String&gt; {
+<a href=#142 id=142 data-nosnippet>142</a>    <span class="kw">if </span>candidates.len() &lt; <span class="number">2 </span>{
+<a href=#143 id=143 data-nosnippet>143</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"tensorust/auto needs at least two models to choose from (configure them with --models)"</span>.into());
+<a href=#144 id=144 data-nosnippet>144</a>    }
+<a href=#145 id=145 data-nosnippet>145</a>    <span class="kw">let </span><span class="kw-2">mut </span>req = client()
+<a href=#146 id=146 data-nosnippet>146</a>        .post(<span class="macro">format!</span>(<span class="string">"{}/v1/route"</span>, cfg.url))
+<a href=#147 id=147 data-nosnippet>147</a>        .json(<span class="kw-2">&amp;</span>route_body(messages, candidates, baseline, cfg.lambda));
+<a href=#148 id=148 data-nosnippet>148</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(key) = <span class="kw-2">&amp;</span>cfg.key {
+<a href=#149 id=149 data-nosnippet>149</a>        req = req.bearer_auth(key);
 <a href=#150 id=150 data-nosnippet>150</a>    }
-<a href=#151 id=151 data-nosnippet>151</a>    <span class="kw">let </span>reply: RouteReply = resp.json().<span class="kw">await</span>.map_err(|e| <span class="macro">format!</span>(<span class="string">"spend router reply: {e}"</span>))<span class="question-mark">?</span>;
-<a href=#152 id=152 data-nosnippet>152</a>    <span class="kw">let </span>model = local_name(<span class="kw-2">&amp;</span>reply, candidates)
-<a href=#153 id=153 data-nosnippet>153</a>        .ok_or_else(|| <span class="macro">format!</span>(<span class="string">"spend router chose '{}', which is not a configured model"</span>, reply.model))<span class="question-mark">?</span>;
-<a href=#154 id=154 data-nosnippet>154</a>    <span class="prelude-val">Ok</span>(RouteDecision { decision_id: reply.decision_id, model })
-<a href=#155 id=155 data-nosnippet>155</a>}
-<a href=#156 id=156 data-nosnippet>156</a>
-<a href=#157 id=157 data-nosnippet>157</a><span class="doccomment">/// Report a routed call's token counts so its savings are measured. Only sent
-<a href=#158 id=158 data-nosnippet>158</a>/// with a key; errors are logged and ignored.
-<a href=#159 id=159 data-nosnippet>159</a></span><span class="kw">pub async fn </span>report_usage(cfg: <span class="kw-2">&amp;</span>RouterConfig, decision_id: <span class="kw-2">&amp;</span>str, input_tokens: u64, output_tokens: u64) {
-<a href=#160 id=160 data-nosnippet>160</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(key) = <span class="kw-2">&amp;</span>cfg.key <span class="kw">else </span>{ <span class="kw">return </span>};
-<a href=#161 id=161 data-nosnippet>161</a>    <span class="kw">let </span>body = <span class="macro">serde_json::json!</span>({
-<a href=#162 id=162 data-nosnippet>162</a>        <span class="string">"decision_id"</span>: decision_id,
-<a href=#163 id=163 data-nosnippet>163</a>        <span class="string">"input_tokens"</span>: input_tokens,
-<a href=#164 id=164 data-nosnippet>164</a>        <span class="string">"output_tokens"</span>: output_tokens,
-<a href=#165 id=165 data-nosnippet>165</a>    });
-<a href=#166 id=166 data-nosnippet>166</a>    <span class="kw">let </span>sent = client()
-<a href=#167 id=167 data-nosnippet>167</a>        .post(<span class="macro">format!</span>(<span class="string">"{}/v1/usage"</span>, cfg.url))
-<a href=#168 id=168 data-nosnippet>168</a>        .bearer_auth(key)
-<a href=#169 id=169 data-nosnippet>169</a>        .json(<span class="kw-2">&amp;</span>body)
-<a href=#170 id=170 data-nosnippet>170</a>        .send()
-<a href=#171 id=171 data-nosnippet>171</a>        .<span class="kw">await</span>;
-<a href=#172 id=172 data-nosnippet>172</a>    <span class="kw">match </span>sent {
-<a href=#173 id=173 data-nosnippet>173</a>        <span class="prelude-val">Ok</span>(r) <span class="kw">if </span>r.status().is_success() =&gt; {}
-<a href=#174 id=174 data-nosnippet>174</a>        <span class="prelude-val">Ok</span>(r) =&gt; <span class="macro">tracing::warn!</span>(status = %r.status(), decision_id, <span class="string">"spend router usage report rejected"</span>),
-<a href=#175 id=175 data-nosnippet>175</a>        <span class="prelude-val">Err</span>(e) =&gt; <span class="macro">tracing::warn!</span>(error = %e, decision_id, <span class="string">"spend router usage report failed"</span>),
-<a href=#176 id=176 data-nosnippet>176</a>    }
-<a href=#177 id=177 data-nosnippet>177</a>}
-<a href=#178 id=178 data-nosnippet>178</a>
-<a href=#179 id=179 data-nosnippet>179</a><span class="attr">#[cfg(test)]
-<a href=#180 id=180 data-nosnippet>180</a></span><span class="kw">mod </span>tests {
-<a href=#181 id=181 data-nosnippet>181</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#182 id=182 data-nosnippet>182</a>
-<a href=#183 id=183 data-nosnippet>183</a>    <span class="kw">fn </span>reply(model: <span class="kw-2">&amp;</span>str, requested: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;) -&gt; RouteReply {
-<a href=#184 id=184 data-nosnippet>184</a>        RouteReply {
-<a href=#185 id=185 data-nosnippet>185</a>            decision_id: <span class="string">"dec_1"</span>.into(),
-<a href=#186 id=186 data-nosnippet>186</a>            model: model.into(),
-<a href=#187 id=187 data-nosnippet>187</a>            requested_model: requested.map(str::to_string),
-<a href=#188 id=188 data-nosnippet>188</a>        }
-<a href=#189 id=189 data-nosnippet>189</a>    }
+<a href=#151 id=151 data-nosnippet>151</a>    <span class="kw">let </span>resp = req.send().<span class="kw">await</span>.map_err(|e| <span class="macro">format!</span>(<span class="string">"spend router unreachable: {e}"</span>))<span class="question-mark">?</span>;
+<a href=#152 id=152 data-nosnippet>152</a>    <span class="kw">let </span>status = resp.status();
+<a href=#153 id=153 data-nosnippet>153</a>    <span class="kw">if </span><span class="macro">matches!</span>(status.as_u16(), <span class="number">401 </span>| <span class="number">403 </span>| <span class="number">429</span>) {
+<a href=#154 id=154 data-nosnippet>154</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(<span class="string">"spend router answered {status} (key missing, ended or over its monthly quota); keys: {KEY_URL}"</span>));
+<a href=#155 id=155 data-nosnippet>155</a>    }
+<a href=#156 id=156 data-nosnippet>156</a>    <span class="kw">if </span>!status.is_success() {
+<a href=#157 id=157 data-nosnippet>157</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">format!</span>(<span class="string">"spend router answered {status}"</span>));
+<a href=#158 id=158 data-nosnippet>158</a>    }
+<a href=#159 id=159 data-nosnippet>159</a>    <span class="kw">let </span>reply: RouteReply = resp.json().<span class="kw">await</span>.map_err(|e| <span class="macro">format!</span>(<span class="string">"spend router reply: {e}"</span>))<span class="question-mark">?</span>;
+<a href=#160 id=160 data-nosnippet>160</a>    <span class="kw">let </span>model = local_name(<span class="kw-2">&amp;</span>reply, candidates)
+<a href=#161 id=161 data-nosnippet>161</a>        .ok_or_else(|| <span class="macro">format!</span>(<span class="string">"spend router chose '{}', which is not a configured model"</span>, reply.model))<span class="question-mark">?</span>;
+<a href=#162 id=162 data-nosnippet>162</a>    <span class="prelude-val">Ok</span>(RouteDecision { decision_id: reply.decision_id, model })
+<a href=#163 id=163 data-nosnippet>163</a>}
+<a href=#164 id=164 data-nosnippet>164</a>
+<a href=#165 id=165 data-nosnippet>165</a><span class="doccomment">/// Report a routed call's token counts so its savings are measured. Only sent
+<a href=#166 id=166 data-nosnippet>166</a>/// with a key; errors are logged and ignored.
+<a href=#167 id=167 data-nosnippet>167</a></span><span class="kw">pub async fn </span>report_usage(cfg: <span class="kw-2">&amp;</span>RouterConfig, decision_id: <span class="kw-2">&amp;</span>str, input_tokens: u64, output_tokens: u64) {
+<a href=#168 id=168 data-nosnippet>168</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(key) = <span class="kw-2">&amp;</span>cfg.key <span class="kw">else </span>{ <span class="kw">return </span>};
+<a href=#169 id=169 data-nosnippet>169</a>    <span class="kw">let </span>body = <span class="macro">serde_json::json!</span>({
+<a href=#170 id=170 data-nosnippet>170</a>        <span class="string">"decision_id"</span>: decision_id,
+<a href=#171 id=171 data-nosnippet>171</a>        <span class="string">"input_tokens"</span>: input_tokens,
+<a href=#172 id=172 data-nosnippet>172</a>        <span class="string">"output_tokens"</span>: output_tokens,
+<a href=#173 id=173 data-nosnippet>173</a>    });
+<a href=#174 id=174 data-nosnippet>174</a>    <span class="kw">let </span>sent = client()
+<a href=#175 id=175 data-nosnippet>175</a>        .post(<span class="macro">format!</span>(<span class="string">"{}/v1/usage"</span>, cfg.url))
+<a href=#176 id=176 data-nosnippet>176</a>        .bearer_auth(key)
+<a href=#177 id=177 data-nosnippet>177</a>        .json(<span class="kw-2">&amp;</span>body)
+<a href=#178 id=178 data-nosnippet>178</a>        .send()
+<a href=#179 id=179 data-nosnippet>179</a>        .<span class="kw">await</span>;
+<a href=#180 id=180 data-nosnippet>180</a>    <span class="kw">match </span>sent {
+<a href=#181 id=181 data-nosnippet>181</a>        <span class="prelude-val">Ok</span>(r) <span class="kw">if </span>r.status().is_success() =&gt; {}
+<a href=#182 id=182 data-nosnippet>182</a>        <span class="prelude-val">Ok</span>(r) =&gt; <span class="macro">tracing::warn!</span>(status = %r.status(), decision_id, <span class="string">"spend router usage report rejected"</span>),
+<a href=#183 id=183 data-nosnippet>183</a>        <span class="prelude-val">Err</span>(e) =&gt; <span class="macro">tracing::warn!</span>(error = %e, decision_id, <span class="string">"spend router usage report failed"</span>),
+<a href=#184 id=184 data-nosnippet>184</a>    }
+<a href=#185 id=185 data-nosnippet>185</a>}
+<a href=#186 id=186 data-nosnippet>186</a>
+<a href=#187 id=187 data-nosnippet>187</a><span class="attr">#[cfg(test)]
+<a href=#188 id=188 data-nosnippet>188</a></span><span class="kw">mod </span>tests {
+<a href=#189 id=189 data-nosnippet>189</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
 <a href=#190 id=190 data-nosnippet>190</a>
-<a href=#191 id=191 data-nosnippet>191</a>    <span class="attr">#[test]
-<a href=#192 id=192 data-nosnippet>192</a>    </span><span class="kw">fn </span>auto_model_is_recognised() {
-<a href=#193 id=193 data-nosnippet>193</a>        <span class="macro">assert!</span>(is_auto(<span class="prelude-val">Some</span>(<span class="string">"tensorust/auto"</span>)));
-<a href=#194 id=194 data-nosnippet>194</a>        <span class="macro">assert!</span>(is_auto(<span class="prelude-val">Some</span>(<span class="string">" Tensorust/Auto "</span>)));
-<a href=#195 id=195 data-nosnippet>195</a>        <span class="macro">assert!</span>(!is_auto(<span class="prelude-val">Some</span>(<span class="string">"gpt-4o"</span>)));
-<a href=#196 id=196 data-nosnippet>196</a>        <span class="macro">assert!</span>(!is_auto(<span class="prelude-val">None</span>));
+<a href=#191 id=191 data-nosnippet>191</a>    <span class="kw">fn </span>reply(model: <span class="kw-2">&amp;</span>str, requested: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;) -&gt; RouteReply {
+<a href=#192 id=192 data-nosnippet>192</a>        RouteReply {
+<a href=#193 id=193 data-nosnippet>193</a>            decision_id: <span class="string">"dec_1"</span>.into(),
+<a href=#194 id=194 data-nosnippet>194</a>            model: model.into(),
+<a href=#195 id=195 data-nosnippet>195</a>            requested_model: requested.map(str::to_string),
+<a href=#196 id=196 data-nosnippet>196</a>        }
 <a href=#197 id=197 data-nosnippet>197</a>    }
 <a href=#198 id=198 data-nosnippet>198</a>
 <a href=#199 id=199 data-nosnippet>199</a>    <span class="attr">#[test]
-<a href=#200 id=200 data-nosnippet>200</a>    </span><span class="kw">fn </span>local_name_prefers_the_name_sent() {
-<a href=#201 id=201 data-nosnippet>201</a>        <span class="kw">let </span>c = <span class="macro">vec!</span>[<span class="string">"gpt-4o"</span>.to_string(), <span class="string">"gpt-4o-mini"</span>.to_string()];
-<a href=#202 id=202 data-nosnippet>202</a>        <span class="macro">assert_eq!</span>(local_name(<span class="kw-2">&amp;</span>reply(<span class="string">"openai/gpt-4o-mini"</span>, <span class="prelude-val">Some</span>(<span class="string">"gpt-4o-mini"</span>)), <span class="kw-2">&amp;</span>c).as_deref(), <span class="prelude-val">Some</span>(<span class="string">"gpt-4o-mini"</span>));
-<a href=#203 id=203 data-nosnippet>203</a>        <span class="macro">assert_eq!</span>(local_name(<span class="kw-2">&amp;</span>reply(<span class="string">"openai/gpt-4o-mini"</span>, <span class="prelude-val">None</span>), <span class="kw-2">&amp;</span>c).as_deref(), <span class="prelude-val">Some</span>(<span class="string">"gpt-4o-mini"</span>));
-<a href=#204 id=204 data-nosnippet>204</a>        <span class="macro">assert_eq!</span>(local_name(<span class="kw-2">&amp;</span>reply(<span class="string">"openai/o3"</span>, <span class="prelude-val">None</span>), <span class="kw-2">&amp;</span>c), <span class="prelude-val">None</span>);
+<a href=#200 id=200 data-nosnippet>200</a>    </span><span class="kw">fn </span>auto_model_is_recognised() {
+<a href=#201 id=201 data-nosnippet>201</a>        <span class="macro">assert!</span>(is_auto(<span class="prelude-val">Some</span>(<span class="string">"tensorust/auto"</span>)));
+<a href=#202 id=202 data-nosnippet>202</a>        <span class="macro">assert!</span>(is_auto(<span class="prelude-val">Some</span>(<span class="string">" Tensorust/Auto "</span>)));
+<a href=#203 id=203 data-nosnippet>203</a>        <span class="macro">assert!</span>(!is_auto(<span class="prelude-val">Some</span>(<span class="string">"gpt-4o"</span>)));
+<a href=#204 id=204 data-nosnippet>204</a>        <span class="macro">assert!</span>(!is_auto(<span class="prelude-val">None</span>));
 <a href=#205 id=205 data-nosnippet>205</a>    }
 <a href=#206 id=206 data-nosnippet>206</a>
 <a href=#207 id=207 data-nosnippet>207</a>    <span class="attr">#[test]
-<a href=#208 id=208 data-nosnippet>208</a>    </span><span class="kw">fn </span>body_carries_candidates_baseline_and_lambda() {
-<a href=#209 id=209 data-nosnippet>209</a>        <span class="kw">let </span>m = <span class="macro">vec!</span>[<span class="macro">serde_json::json!</span>({<span class="string">"role"</span>: <span class="string">"user"</span>, <span class="string">"content"</span>: <span class="string">"hi"</span>})];
-<a href=#210 id=210 data-nosnippet>210</a>        <span class="kw">let </span>c = <span class="macro">vec!</span>[<span class="string">"a"</span>.to_string(), <span class="string">"b"</span>.to_string()];
-<a href=#211 id=211 data-nosnippet>211</a>        <span class="kw">let </span>b = route_body(<span class="kw-2">&amp;</span>m, <span class="kw-2">&amp;</span>c, <span class="prelude-val">Some</span>(<span class="string">"a"</span>), <span class="prelude-val">Some</span>(<span class="number">0.05</span>));
-<a href=#212 id=212 data-nosnippet>212</a>        <span class="macro">assert_eq!</span>(b[<span class="string">"models"</span>][<span class="number">1</span>], <span class="string">"b"</span>);
-<a href=#213 id=213 data-nosnippet>213</a>        <span class="macro">assert_eq!</span>(b[<span class="string">"baseline"</span>], <span class="string">"a"</span>);
-<a href=#214 id=214 data-nosnippet>214</a>        <span class="macro">assert_eq!</span>(b[<span class="string">"lambda"</span>], <span class="number">0.05</span>);
-<a href=#215 id=215 data-nosnippet>215</a>        <span class="kw">let </span>b = route_body(<span class="kw-2">&amp;</span>m, <span class="kw-2">&amp;</span>c, <span class="prelude-val">None</span>, <span class="prelude-val">None</span>);
-<a href=#216 id=216 data-nosnippet>216</a>        <span class="macro">assert!</span>(b.get(<span class="string">"baseline"</span>).is_none() &amp;&amp; b.get(<span class="string">"lambda"</span>).is_none());
-<a href=#217 id=217 data-nosnippet>217</a>    }
-<a href=#218 id=218 data-nosnippet>218</a>
-<a href=#219 id=219 data-nosnippet>219</a>    <span class="attr">#[tokio::test]
-<a href=#220 id=220 data-nosnippet>220</a>    </span><span class="kw">async fn </span>one_candidate_is_an_error_without_a_network_call() {
-<a href=#221 id=221 data-nosnippet>221</a>        <span class="kw">let </span>cfg = RouterConfig { url: <span class="string">"http://127.0.0.1:9"</span>.into(), key: <span class="prelude-val">None</span>, lambda: <span class="prelude-val">None </span>};
-<a href=#222 id=222 data-nosnippet>222</a>        <span class="kw">let </span>err = route(<span class="kw-2">&amp;</span>cfg, <span class="kw-2">&amp;</span>[], <span class="kw-2">&amp;</span>[<span class="string">"only"</span>.to_string()], <span class="prelude-val">None</span>).<span class="kw">await</span>.unwrap_err();
-<a href=#223 id=223 data-nosnippet>223</a>        <span class="macro">assert!</span>(err.contains(<span class="string">"at least two"</span>));
-<a href=#224 id=224 data-nosnippet>224</a>    }
-<a href=#225 id=225 data-nosnippet>225</a>
-<a href=#226 id=226 data-nosnippet>226</a>    <span class="attr">#[tokio::test]
-<a href=#227 id=227 data-nosnippet>227</a>    </span><span class="kw">async fn </span>routes_through_a_mock_router_and_reports_usage() {
-<a href=#228 id=228 data-nosnippet>228</a>        <span class="kw">use </span>wiremock::matchers::{header, method, path};
-<a href=#229 id=229 data-nosnippet>229</a>        <span class="kw">use </span>wiremock::{Mock, MockServer, ResponseTemplate};
-<a href=#230 id=230 data-nosnippet>230</a>        <span class="kw">let </span>server = MockServer::start().<span class="kw">await</span>;
-<a href=#231 id=231 data-nosnippet>231</a>        Mock::given(method(<span class="string">"POST"</span>))
-<a href=#232 id=232 data-nosnippet>232</a>            .and(path(<span class="string">"/v1/route"</span>))
-<a href=#233 id=233 data-nosnippet>233</a>            .respond_with(ResponseTemplate::new(<span class="number">200</span>).set_body_json(<span class="macro">serde_json::json!</span>({
-<a href=#234 id=234 data-nosnippet>234</a>                <span class="string">"decision_id"</span>: <span class="string">"dec_abc"</span>, <span class="string">"model"</span>: <span class="string">"openai/gpt-4o-mini"</span>, <span class="string">"requested_model"</span>: <span class="string">"gpt-4o-mini"
-<a href=#235 id=235 data-nosnippet>235</a>            </span>})))
-<a href=#236 id=236 data-nosnippet>236</a>            .expect(<span class="number">1</span>)
-<a href=#237 id=237 data-nosnippet>237</a>            .mount(<span class="kw-2">&amp;</span>server)
-<a href=#238 id=238 data-nosnippet>238</a>            .<span class="kw">await</span>;
+<a href=#208 id=208 data-nosnippet>208</a>    </span><span class="kw">fn </span>local_name_prefers_the_name_sent() {
+<a href=#209 id=209 data-nosnippet>209</a>        <span class="kw">let </span>c = <span class="macro">vec!</span>[<span class="string">"gpt-4o"</span>.to_string(), <span class="string">"gpt-4o-mini"</span>.to_string()];
+<a href=#210 id=210 data-nosnippet>210</a>        <span class="macro">assert_eq!</span>(local_name(<span class="kw-2">&amp;</span>reply(<span class="string">"openai/gpt-4o-mini"</span>, <span class="prelude-val">Some</span>(<span class="string">"gpt-4o-mini"</span>)), <span class="kw-2">&amp;</span>c).as_deref(), <span class="prelude-val">Some</span>(<span class="string">"gpt-4o-mini"</span>));
+<a href=#211 id=211 data-nosnippet>211</a>        <span class="macro">assert_eq!</span>(local_name(<span class="kw-2">&amp;</span>reply(<span class="string">"openai/gpt-4o-mini"</span>, <span class="prelude-val">None</span>), <span class="kw-2">&amp;</span>c).as_deref(), <span class="prelude-val">Some</span>(<span class="string">"gpt-4o-mini"</span>));
+<a href=#212 id=212 data-nosnippet>212</a>        <span class="macro">assert_eq!</span>(local_name(<span class="kw-2">&amp;</span>reply(<span class="string">"openai/o3"</span>, <span class="prelude-val">None</span>), <span class="kw-2">&amp;</span>c), <span class="prelude-val">None</span>);
+<a href=#213 id=213 data-nosnippet>213</a>    }
+<a href=#214 id=214 data-nosnippet>214</a>
+<a href=#215 id=215 data-nosnippet>215</a>    <span class="attr">#[test]
+<a href=#216 id=216 data-nosnippet>216</a>    </span><span class="kw">fn </span>body_carries_candidates_baseline_and_lambda() {
+<a href=#217 id=217 data-nosnippet>217</a>        <span class="kw">let </span>m = <span class="macro">vec!</span>[<span class="macro">serde_json::json!</span>({<span class="string">"role"</span>: <span class="string">"user"</span>, <span class="string">"content"</span>: <span class="string">"hi"</span>})];
+<a href=#218 id=218 data-nosnippet>218</a>        <span class="kw">let </span>c = <span class="macro">vec!</span>[<span class="string">"a"</span>.to_string(), <span class="string">"b"</span>.to_string()];
+<a href=#219 id=219 data-nosnippet>219</a>        <span class="kw">let </span>b = route_body(<span class="kw-2">&amp;</span>m, <span class="kw-2">&amp;</span>c, <span class="prelude-val">Some</span>(<span class="string">"a"</span>), <span class="prelude-val">Some</span>(<span class="number">0.05</span>));
+<a href=#220 id=220 data-nosnippet>220</a>        <span class="macro">assert_eq!</span>(b[<span class="string">"models"</span>][<span class="number">1</span>], <span class="string">"b"</span>);
+<a href=#221 id=221 data-nosnippet>221</a>        <span class="macro">assert_eq!</span>(b[<span class="string">"baseline"</span>], <span class="string">"a"</span>);
+<a href=#222 id=222 data-nosnippet>222</a>        <span class="macro">assert_eq!</span>(b[<span class="string">"lambda"</span>], <span class="number">0.05</span>);
+<a href=#223 id=223 data-nosnippet>223</a>        <span class="kw">let </span>b = route_body(<span class="kw-2">&amp;</span>m, <span class="kw-2">&amp;</span>c, <span class="prelude-val">None</span>, <span class="prelude-val">None</span>);
+<a href=#224 id=224 data-nosnippet>224</a>        <span class="macro">assert!</span>(b.get(<span class="string">"baseline"</span>).is_none() &amp;&amp; b.get(<span class="string">"lambda"</span>).is_none());
+<a href=#225 id=225 data-nosnippet>225</a>    }
+<a href=#226 id=226 data-nosnippet>226</a>
+<a href=#227 id=227 data-nosnippet>227</a>    <span class="attr">#[tokio::test]
+<a href=#228 id=228 data-nosnippet>228</a>    </span><span class="kw">async fn </span>one_candidate_is_an_error_without_a_network_call() {
+<a href=#229 id=229 data-nosnippet>229</a>        <span class="kw">let </span>cfg = RouterConfig { url: <span class="string">"http://127.0.0.1:9"</span>.into(), key: <span class="prelude-val">None</span>, lambda: <span class="prelude-val">None </span>};
+<a href=#230 id=230 data-nosnippet>230</a>        <span class="kw">let </span>err = route(<span class="kw-2">&amp;</span>cfg, <span class="kw-2">&amp;</span>[], <span class="kw-2">&amp;</span>[<span class="string">"only"</span>.to_string()], <span class="prelude-val">None</span>).<span class="kw">await</span>.unwrap_err();
+<a href=#231 id=231 data-nosnippet>231</a>        <span class="macro">assert!</span>(err.contains(<span class="string">"at least two"</span>));
+<a href=#232 id=232 data-nosnippet>232</a>    }
+<a href=#233 id=233 data-nosnippet>233</a>
+<a href=#234 id=234 data-nosnippet>234</a>    <span class="attr">#[tokio::test]
+<a href=#235 id=235 data-nosnippet>235</a>    </span><span class="kw">async fn </span>routes_through_a_mock_router_and_reports_usage() {
+<a href=#236 id=236 data-nosnippet>236</a>        <span class="kw">use </span>wiremock::matchers::{header, method, path};
+<a href=#237 id=237 data-nosnippet>237</a>        <span class="kw">use </span>wiremock::{Mock, MockServer, ResponseTemplate};
+<a href=#238 id=238 data-nosnippet>238</a>        <span class="kw">let </span>server = MockServer::start().<span class="kw">await</span>;
 <a href=#239 id=239 data-nosnippet>239</a>        Mock::given(method(<span class="string">"POST"</span>))
-<a href=#240 id=240 data-nosnippet>240</a>            .and(path(<span class="string">"/v1/usage"</span>))
-<a href=#241 id=241 data-nosnippet>241</a>            .and(header(<span class="string">"authorization"</span>, <span class="string">"Bearer trk_test"</span>))
-<a href=#242 id=242 data-nosnippet>242</a>            .respond_with(ResponseTemplate::new(<span class="number">200</span>).set_body_json(<span class="macro">serde_json::json!</span>({})))
-<a href=#243 id=243 data-nosnippet>243</a>            .expect(<span class="number">1</span>)
-<a href=#244 id=244 data-nosnippet>244</a>            .mount(<span class="kw-2">&amp;</span>server)
-<a href=#245 id=245 data-nosnippet>245</a>            .<span class="kw">await</span>;
-<a href=#246 id=246 data-nosnippet>246</a>        <span class="kw">let </span>cfg = RouterConfig { url: server.uri(), key: <span class="prelude-val">Some</span>(<span class="string">"trk_test"</span>.into()), lambda: <span class="prelude-val">None </span>};
-<a href=#247 id=247 data-nosnippet>247</a>        <span class="kw">let </span>c = <span class="macro">vec!</span>[<span class="string">"gpt-4o"</span>.to_string(), <span class="string">"gpt-4o-mini"</span>.to_string()];
-<a href=#248 id=248 data-nosnippet>248</a>        <span class="kw">let </span>m = <span class="macro">vec!</span>[<span class="macro">serde_json::json!</span>({<span class="string">"role"</span>: <span class="string">"user"</span>, <span class="string">"content"</span>: <span class="string">"2+2?"</span>})];
-<a href=#249 id=249 data-nosnippet>249</a>        <span class="kw">let </span>d = route(<span class="kw-2">&amp;</span>cfg, <span class="kw-2">&amp;</span>m, <span class="kw-2">&amp;</span>c, <span class="prelude-val">Some</span>(<span class="string">"gpt-4o"</span>)).<span class="kw">await</span>.unwrap();
-<a href=#250 id=250 data-nosnippet>250</a>        <span class="macro">assert_eq!</span>(d, RouteDecision { decision_id: <span class="string">"dec_abc"</span>.into(), model: <span class="string">"gpt-4o-mini"</span>.into() });
-<a href=#251 id=251 data-nosnippet>251</a>        report_usage(<span class="kw-2">&amp;</span>cfg, <span class="kw-2">&amp;</span>d.decision_id, <span class="number">10</span>, <span class="number">5</span>).<span class="kw">await</span>;
-<a href=#252 id=252 data-nosnippet>252</a>    }
-<a href=#253 id=253 data-nosnippet>253</a>
-<a href=#254 id=254 data-nosnippet>254</a>    <span class="attr">#[tokio::test]
-<a href=#255 id=255 data-nosnippet>255</a>    </span><span class="kw">async fn </span>no_key_sends_no_usage_report() {
-<a href=#256 id=256 data-nosnippet>256</a>        <span class="kw">use </span>wiremock::{Mock, MockServer, ResponseTemplate};
-<a href=#257 id=257 data-nosnippet>257</a>        <span class="kw">let </span>server = MockServer::start().<span class="kw">await</span>;
-<a href=#258 id=258 data-nosnippet>258</a>        Mock::given(wiremock::matchers::any())
-<a href=#259 id=259 data-nosnippet>259</a>            .respond_with(ResponseTemplate::new(<span class="number">200</span>))
-<a href=#260 id=260 data-nosnippet>260</a>            .expect(<span class="number">0</span>)
-<a href=#261 id=261 data-nosnippet>261</a>            .mount(<span class="kw-2">&amp;</span>server)
-<a href=#262 id=262 data-nosnippet>262</a>            .<span class="kw">await</span>;
-<a href=#263 id=263 data-nosnippet>263</a>        <span class="kw">let </span>cfg = RouterConfig { url: server.uri(), key: <span class="prelude-val">None</span>, lambda: <span class="prelude-val">None </span>};
-<a href=#264 id=264 data-nosnippet>264</a>        report_usage(<span class="kw-2">&amp;</span>cfg, <span class="string">"dec_x"</span>, <span class="number">1</span>, <span class="number">1</span>).<span class="kw">await</span>;
-<a href=#265 id=265 data-nosnippet>265</a>    }
-<a href=#266 id=266 data-nosnippet>266</a>}
+<a href=#240 id=240 data-nosnippet>240</a>            .and(path(<span class="string">"/v1/route"</span>))
+<a href=#241 id=241 data-nosnippet>241</a>            .respond_with(ResponseTemplate::new(<span class="number">200</span>).set_body_json(<span class="macro">serde_json::json!</span>({
+<a href=#242 id=242 data-nosnippet>242</a>                <span class="string">"decision_id"</span>: <span class="string">"dec_abc"</span>, <span class="string">"model"</span>: <span class="string">"openai/gpt-4o-mini"</span>, <span class="string">"requested_model"</span>: <span class="string">"gpt-4o-mini"
+<a href=#243 id=243 data-nosnippet>243</a>            </span>})))
+<a href=#244 id=244 data-nosnippet>244</a>            .expect(<span class="number">1</span>)
+<a href=#245 id=245 data-nosnippet>245</a>            .mount(<span class="kw-2">&amp;</span>server)
+<a href=#246 id=246 data-nosnippet>246</a>            .<span class="kw">await</span>;
+<a href=#247 id=247 data-nosnippet>247</a>        Mock::given(method(<span class="string">"POST"</span>))
+<a href=#248 id=248 data-nosnippet>248</a>            .and(path(<span class="string">"/v1/usage"</span>))
+<a href=#249 id=249 data-nosnippet>249</a>            .and(header(<span class="string">"authorization"</span>, <span class="string">"Bearer trk_test"</span>))
+<a href=#250 id=250 data-nosnippet>250</a>            .respond_with(ResponseTemplate::new(<span class="number">200</span>).set_body_json(<span class="macro">serde_json::json!</span>({})))
+<a href=#251 id=251 data-nosnippet>251</a>            .expect(<span class="number">1</span>)
+<a href=#252 id=252 data-nosnippet>252</a>            .mount(<span class="kw-2">&amp;</span>server)
+<a href=#253 id=253 data-nosnippet>253</a>            .<span class="kw">await</span>;
+<a href=#254 id=254 data-nosnippet>254</a>        <span class="kw">let </span>cfg = RouterConfig { url: server.uri(), key: <span class="prelude-val">Some</span>(<span class="string">"trk_test"</span>.into()), lambda: <span class="prelude-val">None </span>};
+<a href=#255 id=255 data-nosnippet>255</a>        <span class="kw">let </span>c = <span class="macro">vec!</span>[<span class="string">"gpt-4o"</span>.to_string(), <span class="string">"gpt-4o-mini"</span>.to_string()];
+<a href=#256 id=256 data-nosnippet>256</a>        <span class="kw">let </span>m = <span class="macro">vec!</span>[<span class="macro">serde_json::json!</span>({<span class="string">"role"</span>: <span class="string">"user"</span>, <span class="string">"content"</span>: <span class="string">"2+2?"</span>})];
+<a href=#257 id=257 data-nosnippet>257</a>        <span class="kw">let </span>d = route(<span class="kw-2">&amp;</span>cfg, <span class="kw-2">&amp;</span>m, <span class="kw-2">&amp;</span>c, <span class="prelude-val">Some</span>(<span class="string">"gpt-4o"</span>)).<span class="kw">await</span>.unwrap();
+<a href=#258 id=258 data-nosnippet>258</a>        <span class="macro">assert_eq!</span>(d, RouteDecision { decision_id: <span class="string">"dec_abc"</span>.into(), model: <span class="string">"gpt-4o-mini"</span>.into() });
+<a href=#259 id=259 data-nosnippet>259</a>        report_usage(<span class="kw-2">&amp;</span>cfg, <span class="kw-2">&amp;</span>d.decision_id, <span class="number">10</span>, <span class="number">5</span>).<span class="kw">await</span>;
+<a href=#260 id=260 data-nosnippet>260</a>    }
+<a href=#261 id=261 data-nosnippet>261</a>
+<a href=#262 id=262 data-nosnippet>262</a>    <span class="attr">#[tokio::test]
+<a href=#263 id=263 data-nosnippet>263</a>    </span><span class="kw">async fn </span>no_key_sends_no_usage_report() {
+<a href=#264 id=264 data-nosnippet>264</a>        <span class="kw">use </span>wiremock::{Mock, MockServer, ResponseTemplate};
+<a href=#265 id=265 data-nosnippet>265</a>        <span class="kw">let </span>server = MockServer::start().<span class="kw">await</span>;
+<a href=#266 id=266 data-nosnippet>266</a>        Mock::given(wiremock::matchers::any())
+<a href=#267 id=267 data-nosnippet>267</a>            .respond_with(ResponseTemplate::new(<span class="number">200</span>))
+<a href=#268 id=268 data-nosnippet>268</a>            .expect(<span class="number">0</span>)
+<a href=#269 id=269 data-nosnippet>269</a>            .mount(<span class="kw-2">&amp;</span>server)
+<a href=#270 id=270 data-nosnippet>270</a>            .<span class="kw">await</span>;
+<a href=#271 id=271 data-nosnippet>271</a>        <span class="kw">let </span>cfg = RouterConfig { url: server.uri(), key: <span class="prelude-val">None</span>, lambda: <span class="prelude-val">None </span>};
+<a href=#272 id=272 data-nosnippet>272</a>        report_usage(<span class="kw-2">&amp;</span>cfg, <span class="string">"dec_x"</span>, <span class="number">1</span>, <span class="number">1</span>).<span class="kw">await</span>;
+<a href=#273 id=273 data-nosnippet>273</a>    }
+<a href=#274 id=274 data-nosnippet>274</a>}
 </code></pre></div></section></main></body></html>
