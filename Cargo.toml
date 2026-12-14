@@ -3,7 +3,7 @@ members = [".", "crates/llm-resilience"]
 
 [package]
 name = "tokio-prompt-orchestrator"
-version = "3.1.0"
+version = "3.1.1"
 edition = "2021"
 rust-version = "1.88"
 default-run = "orchestrator"

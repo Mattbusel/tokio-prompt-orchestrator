@@ -14,8 +14,9 @@
 //! Nothing changes unless a client asks for `tensorust/auto`. Without a key the
 //! router answers in a rate-limited evaluation mode; with `TENSORUST_ROUTER_KEY`
 //! set, the orchestrator reports each routed call's token counts so the savings
-//! are measured (the router's fee is a share of measured savings; see its page
-//! for pricing). If the router cannot be reached within the timeout, the request
+//! are measured. Keys are self-serve: [subscribe] (Pro, $99/month, 250,000
+//! routed requests) and the key is shown as soon as checkout completes.
+//! If the router cannot be reached within the timeout, the request
 //! goes to the baseline model (or the first configured one), so routing never
 //! makes a request fail.
 //!
@@ -31,6 +32,7 @@
 //! the decision id in `x-tensorust-decision`.
 //!
 //! [Tensorust spend router]: https://router.tensorust.com
+//! [subscribe]: https://router.tensorust.com/api/checkout?plan=pro&channel=tokio-prompt-orchestrator
 
 use std::sync::OnceLock;
 use std::time::Duration;
@@ -40,6 +42,9 @@ use serde_json::Value;
 
 /// The model name that asks the orchestrator to let the spend router choose.
 pub const AUTO_MODEL: &str = "tensorust/auto";
+
+/// Where to get a `TENSORUST_ROUTER_KEY` (Stripe Checkout; the key is shown on completion).
+pub const KEY_URL: &str = "https://router.tensorust.com/api/checkout?plan=pro&channel=tokio-prompt-orchestrator";
 
 /// Default router base URL.
 pub const DEFAULT_URL: &str = "https://router.tensorust.com";
@@ -145,6 +150,9 @@ pub async fn route(
     }
     let resp = req.send().await.map_err(|e| format!("spend router unreachable: {e}"))?;
     let status = resp.status();
+    if matches!(status.as_u16(), 401 | 403 | 429) {
+        return Err(format!("spend router answered {status} (key missing, ended or over its monthly quota); keys: {KEY_URL}"));
+    }
     if !status.is_success() {
         return Err(format!("spend router answered {status}"));
     }

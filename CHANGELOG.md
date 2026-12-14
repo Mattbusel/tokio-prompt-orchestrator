@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.1] - 2026-12-14
+
+### Changed
+
+- `tensorust/auto`: router keys (`TENSORUST_ROUTER_KEY`) are now self-serve: `--help`, the
+  `spend_router` docs and the new `spend_router::KEY_URL` point at checkout
+  (https://router.tensorust.com/api/checkout?plan=pro&channel=tokio-prompt-orchestrator); the
+  key is shown as soon as payment completes. A 401, 403 or 429 from the router now says why
+  and where to get or upgrade a key (the request still falls back to the baseline model).
+
 ## [3.1.0] - 2026-12-14
 
 ### Added

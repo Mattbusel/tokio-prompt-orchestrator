@@ -202,7 +202,7 @@ OPTIONS:
                                                "model": "tensorust/auto" lets the Tensorust
                                                spend router pick the cheapest configured model
                                                per prompt (TENSORUST_ROUTER_KEY optional;
-                                               https://router.tensorust.com)
+                                               key: https://router.tensorust.com/api/checkout?plan=pro&channel=tokio-prompt-orchestrator)
     --semantic-dedup [0.5-1.0]                 Also reuse answers to differently worded
                                                questions that mean the same thing (OpenAI
                                                endpoint; local embedding model, downloaded
