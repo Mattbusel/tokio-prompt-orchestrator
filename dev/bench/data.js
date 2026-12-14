@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797254934647,
+  "lastUpdate": 1797256298873,
   "repoUrl": "https://github.com/Mattbusel/tokio-prompt-orchestrator",
   "entries": {
     "Pipeline Benchmarks": [
@@ -3679,6 +3679,88 @@ window.BENCHMARK_DATA = {
             "name": "send_with_shed_normal",
             "value": 133,
             "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "shard_session",
+            "value": 9,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "session_id_creation",
+            "value": 10,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matt@busel.dev",
+            "name": "Matt Busel"
+          },
+          "committer": {
+            "email": "matt@busel.dev",
+            "name": "Matt Busel"
+          },
+          "distinct": true,
+          "id": "4280a5815c5936748e53c86baa44f0016759face",
+          "message": "3.1.0: \"model\": \"tensorust/auto\" picks the cheapest configured model per prompt\n\nWith a --models table of two or more concrete models, the Tensorust spend\nrouter chooses per prompt; the orchestrator calls the chosen model through its\nown route and the user's provider key. Opt-in, listed in /v1/models only when\nthere is a choice, fails open to the baseline model within 3 s, reports token\ncounts for measured savings only with TENSORUST_ROUTER_KEY and only for calls\nthat reached the model. Checked live: 'What is 2+2?' routed to gpt-4o-mini;\nrouter unreachable answered 200 from gpt-4o. clippy (default and full,\nall targets) clean; cargo test --features full: all pass.",
+          "timestamp": "2026-12-14T08:47:31-05:00",
+          "tree_id": "da5ef0398c85d8a0237322d31e45ba4230fbeae6",
+          "url": "https://github.com/Mattbusel/tokio-prompt-orchestrator/commit/4280a5815c5936748e53c86baa44f0016759face"
+        },
+        "date": 1797256296004,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "full_pipeline_echo_worker",
+            "value": 11090385,
+            "range": "± 113434",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/10",
+            "value": 51229838,
+            "range": "± 61367",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/50",
+            "value": 51304278,
+            "range": "± 138350",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/100",
+            "value": 51104464,
+            "range": "± 180884",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/512",
+            "value": 21362,
+            "range": "± 436",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/1024",
+            "value": 21685,
+            "range": "± 662",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/2048",
+            "value": 21809,
+            "range": "± 587",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "send_with_shed_normal",
+            "value": 128,
+            "range": "± 1",
             "unit": "ns/iter"
           },
           {
