@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797253663089,
+  "lastUpdate": 1797254934647,
   "repoUrl": "https://github.com/Mattbusel/tokio-prompt-orchestrator",
   "entries": {
     "Pipeline Benchmarks": [
@@ -3608,6 +3608,88 @@ window.BENCHMARK_DATA = {
           {
             "name": "session_id_creation",
             "value": 9,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matt@busel.dev",
+            "name": "Matt Busel"
+          },
+          "committer": {
+            "email": "matt@busel.dev",
+            "name": "Matt Busel"
+          },
+          "distinct": true,
+          "id": "2f202a6f19f2d585357f46018cf118f0c012a179",
+          "message": "CHANGELOG: clippy --all-targets and cargo audit fixes",
+          "timestamp": "2026-12-14T08:22:16-05:00",
+          "tree_id": "f92cb56f4a7fc3e33b2e0e9a7fd9a9a1f3bc1401",
+          "url": "https://github.com/Mattbusel/tokio-prompt-orchestrator/commit/2f202a6f19f2d585357f46018cf118f0c012a179"
+        },
+        "date": 1797254931922,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "full_pipeline_echo_worker",
+            "value": 11258901,
+            "range": "± 107589",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/10",
+            "value": 51237286,
+            "range": "± 97862",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/50",
+            "value": 51207766,
+            "range": "± 152260",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/100",
+            "value": 51301995,
+            "range": "± 174821",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/512",
+            "value": 22496,
+            "range": "± 606",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/1024",
+            "value": 22170,
+            "range": "± 651",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/2048",
+            "value": 21965,
+            "range": "± 519",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "send_with_shed_normal",
+            "value": 133,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "shard_session",
+            "value": 9,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "session_id_creation",
+            "value": 10,
             "range": "± 0",
             "unit": "ns/iter"
           }
