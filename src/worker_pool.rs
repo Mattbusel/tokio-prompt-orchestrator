@@ -419,7 +419,7 @@ mod tests {
     async fn drain_and_shutdown_completes() {
         let pool = make_pool(2, 4);
         for i in 0u32..10 {
-            let _ = pool.submit(i, 0).await;
+            drop(pool.submit(i, 0).await);
         }
         pool.drain_and_shutdown().await;
         assert_eq!(pool.worker_count.load(Ordering::Relaxed), 0);

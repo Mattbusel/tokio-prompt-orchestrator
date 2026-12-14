@@ -2054,7 +2054,7 @@ mod tests {
 
         let request = make_test_request("test-123", "req-001", "Hello world");
 
-        handles.input_tx.send(request).await.unwrap_or_else(|_| ());
+        handles.input_tx.send(request).await.unwrap_or(());
         drop(handles.input_tx); // Close input to trigger shutdown
 
         // Wait for pipeline to drain
@@ -2075,7 +2075,7 @@ mod tests {
         for i in 0..5 {
             let request =
                 make_test_request(&format!("session-{i}"), &format!("req-{i}"), "test input");
-            handles.input_tx.send(request).await.unwrap_or_else(|_| ());
+            handles.input_tx.send(request).await.unwrap_or(());
         }
 
         drop(handles.input_tx);
@@ -2089,7 +2089,7 @@ mod tests {
 
         let request = make_test_request("s1", "req-propagation-test", "propagation test");
 
-        handles.input_tx.send(request).await.unwrap_or_else(|_| ());
+        handles.input_tx.send(request).await.unwrap_or(());
         drop(handles.input_tx);
         tokio::time::sleep(tokio::time::Duration::from_millis(200)).await;
     }
@@ -2113,7 +2113,7 @@ mod tests {
         let handles = spawn_pipeline(worker);
 
         let request = make_test_request("metrics-test", "req-metrics", "metrics test");
-        handles.input_tx.send(request).await.unwrap_or_else(|_| ());
+        handles.input_tx.send(request).await.unwrap_or(());
         drop(handles.input_tx);
         tokio::time::sleep(tokio::time::Duration::from_millis(200)).await;
 
@@ -2135,7 +2135,7 @@ mod tests {
         };
 
         let request = make_test_request("out-test", "req-out-1", "hello output");
-        handles.input_tx.send(request).await.unwrap_or_else(|_| ());
+        handles.input_tx.send(request).await.unwrap_or(());
 
         // Wait for result with timeout
         let result =
@@ -2169,7 +2169,7 @@ mod tests {
                 &format!("req-nc-{i}"),
                 "ignore output",
             );
-            handles.input_tx.send(request).await.unwrap_or_else(|_| ());
+            handles.input_tx.send(request).await.unwrap_or(());
         }
 
         drop(handles.input_tx);

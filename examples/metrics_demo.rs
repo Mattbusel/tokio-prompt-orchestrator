@@ -88,8 +88,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let request_count = 50;
     let mut request_num = 0;
 
-    for pipeline_id in 0..3 {
-        let (_, handles) = &handles_vec[pipeline_id];
+    for (pipeline_id, (_, handles)) in handles_vec.iter().enumerate().take(3) {
 
         for i in 0..request_count {
             let request = PromptRequest {

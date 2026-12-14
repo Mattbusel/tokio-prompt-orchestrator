@@ -220,7 +220,7 @@ mod tests {
             }
             Err(e) => {
                 // Unexpected error variant
-                assert!(false, "unexpected error: {e}");
+                panic!("unexpected error: {e}");
             }
         }
     }
@@ -238,7 +238,7 @@ mod tests {
             Err(CoordinationError::SpawnError(msg)) => {
                 assert!(msg.contains("agent-1"));
             }
-            _ => assert!(false, "expected SpawnError"),
+            _ => panic!("expected SpawnError"),
         }
     }
 
@@ -267,7 +267,7 @@ mod tests {
                 // sleep may not exist on Windows — acceptable
             }
             Err(e) => {
-                assert!(false, "unexpected error: {e}");
+                panic!("unexpected error: {e}");
             }
         }
     }

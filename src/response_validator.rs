@@ -588,7 +588,7 @@ mod tests {
 
     #[test]
     fn default_impl_works() {
-        let v = ResponseValidator::default();
+        let v = ResponseValidator;
         let r = v.validate("test", &[]);
         assert!(r.passed);
     }

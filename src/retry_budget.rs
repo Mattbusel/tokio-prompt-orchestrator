@@ -391,7 +391,7 @@ mod tests {
             ),
         );
         // Should return the same budget
-        assert_eq!(Arc::ptr_eq(&b1, &b2), true);
+        assert!(Arc::ptr_eq(&b1, &b2));
     }
 
     #[test]

@@ -2238,7 +2238,7 @@ mod tests {
             let w = OpenAiWorker::new("gpt-4")
                 .unwrap()
                 .with_max_tokens(1024)
-                .with_base_url(&server.uri());
+                .with_base_url(server.uri());
             std::env::remove_var("OPENAI_API_KEY");
             w
         };
@@ -2264,7 +2264,7 @@ mod tests {
             let w = OpenAiWorker::new("gpt-4")
                 .unwrap()
                 .with_temperature(0.3)
-                .with_base_url(&server.uri());
+                .with_base_url(server.uri());
             std::env::remove_var("OPENAI_API_KEY");
             w
         };
@@ -2446,7 +2446,7 @@ mod tests {
             let w = AnthropicWorker::new("claude-instant-1-2")
                 .unwrap()
                 .with_max_tokens(2048)
-                .with_base_url(&server.uri());
+                .with_base_url(server.uri());
             std::env::remove_var("ANTHROPIC_API_KEY");
             w
         };

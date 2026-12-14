@@ -427,7 +427,6 @@ mod tests {
             multiplicative_decrease: 0.9,
             gradient_threshold: 10.0, // high threshold: never overload
             latency_ewma_alpha: 0.5,
-            ..Default::default()
         });
         for _ in 0..20 {
             if let Some(g) = ctrl.try_acquire() {

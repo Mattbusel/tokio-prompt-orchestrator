@@ -410,7 +410,7 @@ mod tests {
     #[tokio::test]
     async fn test_spawn_fleet_creates_correct_count() {
         let dir = tempfile::tempdir()
-            .unwrap_or_else(|_| tempfile::tempdir().map_err(|e| e).ok().unwrap());
+            .unwrap_or_else(|_| tempfile::tempdir().ok().unwrap());
         let config = Arc::new(CoordinationConfig {
             agent_count: 3,
             lock_dir: dir.path().join("locks"),
@@ -440,7 +440,7 @@ mod tests {
     #[tokio::test]
     async fn test_spawn_fleet_n_overrides_count() {
         let dir = tempfile::tempdir()
-            .unwrap_or_else(|_| tempfile::tempdir().map_err(|e| e).ok().unwrap());
+            .unwrap_or_else(|_| tempfile::tempdir().ok().unwrap());
         let config = Arc::new(CoordinationConfig {
             agent_count: 2,
             lock_dir: dir.path().join("locks"),
@@ -462,7 +462,7 @@ mod tests {
     #[tokio::test]
     async fn test_agent_loop_with_no_tasks_exits_immediately() {
         let dir = tempfile::tempdir()
-            .unwrap_or_else(|_| tempfile::tempdir().map_err(|e| e).ok().unwrap());
+            .unwrap_or_else(|_| tempfile::tempdir().ok().unwrap());
         let config = Arc::new(CoordinationConfig {
             lock_dir: dir.path().join("locks"),
             claude_bin: PathBuf::from("echo"),
@@ -501,7 +501,7 @@ mod tests {
     #[tokio::test]
     async fn test_fleet_with_echo_tasks_completes() {
         let dir = tempfile::tempdir()
-            .unwrap_or_else(|_| tempfile::tempdir().map_err(|e| e).ok().unwrap());
+            .unwrap_or_else(|_| tempfile::tempdir().ok().unwrap());
         let config = Arc::new(CoordinationConfig {
             agent_count: 2,
             lock_dir: dir.path().join("locks"),

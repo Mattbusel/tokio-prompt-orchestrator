@@ -569,7 +569,7 @@ mod tests {
     fn test_flesch_kincaid() {
         let text = "The cat sat on the mat. It was a good cat.";
         let grade = ResponseClassifier::flesch_kincaid_grade(text);
-        assert!(grade >= 0.0 && grade <= 20.0);
+        assert!((0.0..=20.0).contains(&grade));
     }
 
     #[test]

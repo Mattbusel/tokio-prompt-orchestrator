@@ -5,6 +5,8 @@
 //! 2. Crash recovery: crashed agent's tasks reclaimed by healthy agents
 //! 3. Priority ordering: priority=1 tasks complete before priority=2
 //! 4. Status output: summary shows correct counts
+
+#![allow(clippy::field_reassign_with_default)]
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::collections::HashSet;
@@ -43,7 +45,7 @@ fn make_tasks(count: usize) -> Vec<Task> {
 #[tokio::test]
 async fn test_five_agents_twenty_tasks_all_complete_no_duplicates() {
     let dir = tempfile::tempdir().unwrap_or_else(|_| {
-        tempfile::tempdir().map_err(|e| e).ok().unwrap_or_else(|| {
+        tempfile::tempdir().ok().unwrap_or_else(|| {
             tempfile::tempdir().unwrap_or_else(|_| panic!("cannot create temp dir"))
         })
     });
@@ -103,7 +105,7 @@ async fn test_five_agents_twenty_tasks_all_complete_no_duplicates() {
 #[tokio::test]
 async fn test_crashed_agent_task_reclaimed_by_healthy_agent() {
     let dir = tempfile::tempdir().unwrap_or_else(|_| {
-        tempfile::tempdir().map_err(|e| e).ok().unwrap_or_else(|| {
+        tempfile::tempdir().ok().unwrap_or_else(|| {
             tempfile::tempdir().unwrap_or_else(|_| panic!("cannot create temp dir"))
         })
     });
@@ -171,7 +173,7 @@ async fn test_crashed_agent_task_reclaimed_by_healthy_agent() {
 #[tokio::test]
 async fn test_priority_ordering_lower_number_runs_first() {
     let dir = tempfile::tempdir().unwrap_or_else(|_| {
-        tempfile::tempdir().map_err(|e| e).ok().unwrap_or_else(|| {
+        tempfile::tempdir().ok().unwrap_or_else(|| {
             tempfile::tempdir().unwrap_or_else(|_| panic!("cannot create temp dir"))
         })
     });
@@ -230,7 +232,7 @@ async fn test_priority_ordering_lower_number_runs_first() {
 #[tokio::test]
 async fn test_status_output_shows_correct_counts() {
     let dir = tempfile::tempdir().unwrap_or_else(|_| {
-        tempfile::tempdir().map_err(|e| e).ok().unwrap_or_else(|| {
+        tempfile::tempdir().ok().unwrap_or_else(|| {
             tempfile::tempdir().unwrap_or_else(|_| panic!("cannot create temp dir"))
         })
     });
@@ -307,7 +309,7 @@ async fn test_status_output_shows_correct_counts() {
 #[tokio::test]
 async fn test_task_file_toml_load_and_queue_integration() {
     let dir = tempfile::tempdir().unwrap_or_else(|_| {
-        tempfile::tempdir().map_err(|e| e).ok().unwrap_or_else(|| {
+        tempfile::tempdir().ok().unwrap_or_else(|| {
             tempfile::tempdir().unwrap_or_else(|_| panic!("cannot create temp dir"))
         })
     });
@@ -361,8 +363,7 @@ claimed_by = ""
 
 #[test]
 fn test_agent_stats_aggregation() {
-    let stats = vec![
-        AgentStats {
+    let stats = [AgentStats {
             agent_id: "agent-0".to_string(),
             tasks_completed: 5,
             tasks_failed: 1,
@@ -379,8 +380,7 @@ fn test_agent_stats_aggregation() {
             tasks_completed: 3,
             tasks_failed: 2,
             tasks_attempted: 5,
-        },
-    ];
+        }];
 
     let total_completed: usize = stats.iter().map(|s| s.tasks_completed).sum();
     let total_failed: usize = stats.iter().map(|s| s.tasks_failed).sum();
@@ -396,7 +396,7 @@ fn test_agent_stats_aggregation() {
 #[tokio::test]
 async fn test_fleet_snapshot_comprehensive_health() {
     let dir = tempfile::tempdir().unwrap_or_else(|_| {
-        tempfile::tempdir().map_err(|e| e).ok().unwrap_or_else(|| {
+        tempfile::tempdir().ok().unwrap_or_else(|| {
             tempfile::tempdir().unwrap_or_else(|_| panic!("cannot create temp dir"))
         })
     });
@@ -438,7 +438,7 @@ async fn test_fleet_snapshot_comprehensive_health() {
 #[tokio::test]
 async fn test_concurrent_claiming_no_double_assignment() {
     let dir = tempfile::tempdir().unwrap_or_else(|_| {
-        tempfile::tempdir().map_err(|e| e).ok().unwrap_or_else(|| {
+        tempfile::tempdir().ok().unwrap_or_else(|| {
             tempfile::tempdir().unwrap_or_else(|_| panic!("cannot create temp dir"))
         })
     });
@@ -548,7 +548,7 @@ fn test_task_status_lifecycle_transitions() {
 #[tokio::test]
 async fn test_full_task_lifecycle_claim_execute_complete() {
     let dir = tempfile::tempdir().unwrap_or_else(|_| {
-        tempfile::tempdir().map_err(|e| e).ok().unwrap_or_else(|| {
+        tempfile::tempdir().ok().unwrap_or_else(|| {
             tempfile::tempdir().unwrap_or_else(|_| panic!("cannot create temp dir"))
         })
     });
@@ -593,7 +593,7 @@ async fn test_full_task_lifecycle_claim_execute_complete() {
 #[tokio::test]
 async fn test_release_and_reclaim_by_different_agent() {
     let dir = tempfile::tempdir().unwrap_or_else(|_| {
-        tempfile::tempdir().map_err(|e| e).ok().unwrap_or_else(|| {
+        tempfile::tempdir().ok().unwrap_or_else(|| {
             tempfile::tempdir().unwrap_or_else(|_| panic!("cannot create temp dir"))
         })
     });

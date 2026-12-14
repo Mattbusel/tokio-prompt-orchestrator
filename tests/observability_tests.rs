@@ -102,7 +102,7 @@ async fn test_pipeline_request_id_propagates_through_all_stages() {
         deadline: None,
     };
 
-    handles.input_tx.send(request).await.unwrap_or_else(|_| ());
+    handles.input_tx.send(request).await.unwrap_or(());
     drop(handles.input_tx);
     tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
     // Primary assertion: no panic during propagation through all 5 stages
@@ -121,7 +121,7 @@ async fn test_pipeline_handles_empty_request_id_gracefully() {
         deadline: None,
     };
 
-    handles.input_tx.send(request).await.unwrap_or_else(|_| ());
+    handles.input_tx.send(request).await.unwrap_or(());
     drop(handles.input_tx);
     tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
     // Must not panic even with empty request_id
@@ -140,7 +140,7 @@ async fn test_pipeline_graceful_shutdown_after_input_close() {
         meta: HashMap::new(),
         deadline: None,
     };
-    handles.input_tx.send(request).await.unwrap_or_else(|_| ());
+    handles.input_tx.send(request).await.unwrap_or(());
     drop(handles.input_tx);
 
     // Pipeline should drain cleanly within a reasonable timeout
@@ -161,7 +161,7 @@ async fn test_pipeline_multiple_requests_complete_without_panic() {
             meta: HashMap::new(),
             deadline: None,
         };
-        handles.input_tx.send(request).await.unwrap_or_else(|_| ());
+        handles.input_tx.send(request).await.unwrap_or(());
     }
     drop(handles.input_tx);
     tokio::time::sleep(tokio::time::Duration::from_millis(500)).await;
@@ -185,7 +185,7 @@ async fn test_pipeline_records_metrics_for_all_stages() {
             meta: HashMap::new(),
             deadline: None,
         };
-        handles.input_tx.send(request).await.unwrap_or_else(|_| ());
+        handles.input_tx.send(request).await.unwrap_or(());
     }
     drop(handles.input_tx);
     tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
@@ -211,7 +211,7 @@ async fn test_pipeline_increments_request_counter() {
         meta: HashMap::new(),
         deadline: None,
     };
-    handles.input_tx.send(request).await.unwrap_or_else(|_| ());
+    handles.input_tx.send(request).await.unwrap_or(());
     drop(handles.input_tx);
     tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
 

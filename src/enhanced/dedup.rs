@@ -1393,7 +1393,7 @@ mod tests {
         tokio::time::sleep(Duration::from_millis(20)).await;
         drop(token);
         let got = waiter.await.ok().flatten();
-        assert!(got.as_deref().map_or(true, is_cancelled_result), "got {got:?}");
+        assert!(got.as_deref().is_none_or(is_cancelled_result), "got {got:?}");
         assert!(matches!(
             dedup.check_and_register("k").await,
             DeduplicationResult::New(_)

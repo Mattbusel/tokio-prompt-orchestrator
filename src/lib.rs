@@ -1190,7 +1190,7 @@ mod tests {
             .with(fmt::layer().json().with_writer(writer).with_target(false));
 
         // Use a local dispatcher so this test doesn't interfere with globals.
-        let _guard = tracing::subscriber::with_default(subscriber, || {
+        tracing::subscriber::with_default(subscriber, || {
             tracing::info!(
                 stage = "rag",
                 session_id = "s1",

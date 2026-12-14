@@ -246,6 +246,7 @@ pub fn validate(config: &RoutingConfig) -> Vec<String> {
 //  Tests
 
 #[cfg(test)]
+#[allow(clippy::field_reassign_with_default)]
 mod tests {
     use super::*;
 

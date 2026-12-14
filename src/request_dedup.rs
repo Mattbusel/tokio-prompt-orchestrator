@@ -248,7 +248,7 @@ mod tests {
         let mut dedup = RequestDeduplicator::new();
         dedup.submit("req-1", "gpt-4", "hello");
         let decision = dedup.submit("req-2", "gpt-4", "hello");
-        let _ = unwrap_waiting(decision);
+        drop(unwrap_waiting(decision));
     }
 
     #[test]
@@ -392,7 +392,7 @@ mod tests {
         // Register 5 waiters.
         let mut rxs = Vec::new();
         for i in 2..=6 {
-            let rx = unwrap_waiting(dedup.submit(&format!("r{i}"), "m", "prompt"));
+            let rx = unwrap_waiting(dedup.submit(format!("r{i}"), "m", "prompt"));
             rxs.push(rx);
         }
         let n = dedup.complete("m", "prompt", vec!["out".to_string()]);

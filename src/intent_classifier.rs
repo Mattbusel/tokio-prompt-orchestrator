@@ -518,7 +518,7 @@ mod tests {
 
     #[test]
     fn default_impl_works() {
-        let c = IntentClassifier::default();
+        let c = IntentClassifier;
         let _ = c.classify("test");
     }
 }

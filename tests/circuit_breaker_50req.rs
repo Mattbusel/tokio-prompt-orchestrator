@@ -96,7 +96,7 @@ async fn test_50_rapid_requests_circuit_breaker_behavior() {
         logs.push(RequestLog {
             index: i,
             outcome,
-            circuit_status: stats.status.clone(),
+            circuit_status: stats.status,
             failures: stats.failures,
             success_rate: stats.success_rate,
         });
@@ -107,7 +107,7 @@ async fn test_50_rapid_requests_circuit_breaker_behavior() {
             snapshots.push(BatchSnapshot {
                 batch: (i + 1) / 10,
                 requests_completed: i + 1,
-                circuit_status: stats.status.clone(),
+                circuit_status: stats.status,
                 failures: stats.failures,
                 successes: stats.successes,
                 success_rate: stats.success_rate,

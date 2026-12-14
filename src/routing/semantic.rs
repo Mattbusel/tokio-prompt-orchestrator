@@ -406,6 +406,7 @@ fn count_matches(haystack: &str, table: &[&str], case_insensitive: bool) -> (usi
 // ============================================================================
 
 #[cfg(test)]
+#[allow(clippy::field_reassign_with_default)]
 mod tests {
     use super::*;
 
