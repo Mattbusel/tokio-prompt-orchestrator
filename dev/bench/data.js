@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796643347798,
+  "lastUpdate": 1797253663089,
   "repoUrl": "https://github.com/Mattbusel/tokio-prompt-orchestrator",
   "entries": {
     "Pipeline Benchmarks": [
@@ -3526,6 +3526,88 @@ window.BENCHMARK_DATA = {
           {
             "name": "session_id_creation",
             "value": 12,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matt@busel.dev",
+            "name": "Matt Busel"
+          },
+          "committer": {
+            "email": "matt@busel.dev",
+            "name": "Matt Busel"
+          },
+          "distinct": true,
+          "id": "7892772975e28ca099f91ce266207204ed0ebd41",
+          "message": "clippy --all-targets clean, cargo audit green; CI lints every target\n\nTests, examples and benches had 30 clippy errors under -D warnings; fixed and\nCI now runs cargo clippy --all-targets. Cargo.lock takes cookie 0.18.4,\nserde_json 1.0.157 and url 2.5.9 for four RUSTSEC advisories; the\ncurve25519-dalek advisory (distributed feature only, no fixed async-nats yet)\nis ignored with its reason. cargo build --all-targets, cargo test (1818\npassed) and clippy pass locally.",
+          "timestamp": "2026-12-14T08:03:09-05:00",
+          "tree_id": "773764c89ae7c19960e256f6e558c98270f3fa87",
+          "url": "https://github.com/Mattbusel/tokio-prompt-orchestrator/commit/7892772975e28ca099f91ce266207204ed0ebd41"
+        },
+        "date": 1797253660247,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "full_pipeline_echo_worker",
+            "value": 11226243,
+            "range": "± 142198",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/10",
+            "value": 51278897,
+            "range": "± 186547",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/50",
+            "value": 51299218,
+            "range": "± 175195",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/100",
+            "value": 51314173,
+            "range": "± 168408",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/512",
+            "value": 28298,
+            "range": "± 3003",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/1024",
+            "value": 28627,
+            "range": "± 4232",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/2048",
+            "value": 28419,
+            "range": "± 3937",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "send_with_shed_normal",
+            "value": 244,
+            "range": "± 8",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "shard_session",
+            "value": 9,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "session_id_creation",
+            "value": 9,
             "range": "± 0",
             "unit": "ns/iter"
           }
