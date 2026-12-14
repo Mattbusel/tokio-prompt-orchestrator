@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["AUTO_MODEL","DEFAULT_URL","ROUTE_TIMEOUT"],"fn":["is_auto","report_usage","route","route_body"],"struct":["RouteDecision","RouterConfig"]};
