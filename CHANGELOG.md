@@ -5,7 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.1.0] - 2026-12-14
+
+### Added
+
+- **`"model": "tensorust/auto"` on `/v1/chat/completions`**: with a `--models` table of two or
+  more concrete models, the [Tensorust spend router](https://router.tensorust.com) picks, per
+  prompt, the cheapest configured model expected to keep answer quality, and the orchestrator
+  calls it through that model's own route and your own provider key (provider keys never
+  leave the orchestrator). Opt-in: nothing changes unless a client asks for
+  `tensorust/auto`, and `/v1/models` lists it only when there is a choice to make. The
+  response's `model` is the chosen model and `x-tensorust-decision` carries the decision id;
+  `x-tensorust-baseline: <model>` names the model you would otherwise have used (default:
+  `--model`). Without `TENSORUST_ROUTER_KEY` the router runs in rate-limited evaluation mode;
+  with it, each routed upstream call's token counts are reported so savings are measured
+  (dedup hits are not reported). If the router does not answer within 3 s, the request goes
+  to the baseline model, so routing never fails a request. `TENSORUST_ROUTER_URL` and
+  `TENSORUST_ROUTER_LAMBDA` override the endpoint and the cost weight. Library:
+  `spend_router::{route, report_usage, RouterConfig}`. Checked end to end with two echo
+  routes (`gpt-4o`, `gpt-4o-mini`): "What is 2+2?" was routed to `gpt-4o-mini`; with the
+  router unreachable the same request answered 200 from `gpt-4o`.
 
 ### Fixed
 

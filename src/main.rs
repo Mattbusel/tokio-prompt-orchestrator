@@ -198,7 +198,11 @@ OPTIONS:
                                                entries mapping names or globs (gpt-*, claude-*,
                                                llama-*) to providers. Unmatched models go to
                                                --provider/--model unless the file sets
-                                               default_route = false (then they get a 400)
+                                               default_route = false (then they get a 400).
+                                               "model": "tensorust/auto" lets the Tensorust
+                                               spend router pick the cheapest configured model
+                                               per prompt (TENSORUST_ROUTER_KEY optional;
+                                               https://router.tensorust.com)
     --semantic-dedup [0.5-1.0]                 Also reuse answers to differently worded
                                                questions that mean the same thing (OpenAI
                                                endpoint; local embedding model, downloaded

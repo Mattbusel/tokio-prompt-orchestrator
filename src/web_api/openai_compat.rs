@@ -1134,7 +1134,8 @@ async fn chat_completions(
         .collect::<Result<Vec<_>, _>>()?;
     let prompt = render_prompt(&views)?;
     validate_settings(&req)?;
-    let target = resolve_target(&state, req.model.as_deref())?;
+    let (requested, decision) = spend_route(&state, headers, req.model.as_deref(), &req.messages).await;
+    let target = resolve_target(&state, requested.as_deref())?;
 
     let mut chat = ChatRequest::new(target.upstream_model.clone(), req.messages);
     chat.temperature = req.temperature;
@@ -1265,8 +1266,75 @@ async fn chat_completions(
         }))
         .into_response()
     };
+    if let Some(d) = decision {
+        if let Ok(v) = HeaderValue::from_str(&d.decision_id) {
+            resp.headers_mut().insert("x-tensorust-decision", v);
+        }
+        // Only a call that reached the model has savings to measure.
+        if matches!(outcome, DedupOutcome::Miss) {
+            let cfg = crate::spend_router::RouterConfig::from_env();
+            tokio::spawn(async move {
+                crate::spend_router::report_usage(&cfg, &d.decision_id, prompt_tokens as u64, completion_tokens as u64).await;
+            });
+        }
+    }
     add_dedup_headers(&mut resp, outcome);
     Ok(resp)
+}
+
+/// The concrete models `tensorust/auto` chooses among: the default route's
+/// model (when the default route is on) and every non-glob route.
+fn auto_candidates(state: &AppState) -> Vec<String> {
+    let routes = state.config.model_routes.as_deref();
+    let mut candidates: Vec<String> = Vec::new();
+    if routes.is_none_or(|r| r.has_default_route()) && !state.config.model.is_empty() {
+        candidates.push(state.config.model.clone());
+    }
+    for route in routes.into_iter().flat_map(|r| r.routes()) {
+        if !route.is_glob() && !candidates.iter().any(|c| c.eq_ignore_ascii_case(&route.name)) {
+            candidates.push(route.name.clone());
+        }
+    }
+    candidates
+}
+
+/// With `"model": "tensorust/auto"`, ask the spend router which configured
+/// model should answer (see [`crate::spend_router`]). Any other model passes
+/// through unchanged. If the router fails, the request goes to the baseline
+/// (or the first configured model) and is logged, so routing never fails a
+/// request.
+async fn spend_route(
+    state: &AppState,
+    headers: &axum::http::HeaderMap,
+    requested: Option<&str>,
+    messages: &[Value],
+) -> (Option<String>, Option<crate::spend_router::RouteDecision>) {
+    if !crate::spend_router::is_auto(requested) {
+        return (requested.map(str::to_string), None);
+    }
+    let default_on = state.config.model_routes.as_deref().is_none_or(|r| r.has_default_route());
+    let candidates = auto_candidates(state);
+    let baseline = headers
+        .get("x-tensorust-baseline")
+        .and_then(|v| v.to_str().ok())
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+        .map(str::to_string)
+        .or_else(|| default_on.then(|| state.config.model.clone()));
+    let cfg = crate::spend_router::RouterConfig::from_env();
+    match crate::spend_router::route(&cfg, messages, &candidates, baseline.as_deref()).await {
+        Ok(d) => {
+            debug!(model = %d.model, decision_id = %d.decision_id, "spend router choice");
+            (Some(d.model.clone()), Some(d))
+        }
+        Err(e) => {
+            // Fail open: the baseline (what the client would have used), else
+            // the first configured model.
+            let fallback = baseline.or_else(|| candidates.first().cloned());
+            warn!(error = %e, fallback = ?fallback, "tensorust/auto: spend router unavailable");
+            (fallback, None)
+        }
+    }
 }
 
 /// `GET /v1/models`: the default route's model (when the default route is
@@ -1291,6 +1359,16 @@ pub(super) async fn models_handler(State(state): State<Arc<AppState>>) -> Respon
             "object": "model",
             "created": created,
             "owned_by": route.provider.as_str(),
+        }));
+    }
+    // Two or more concrete models: offer per-prompt choice among them
+    // (opt-in, see crate::spend_router).
+    if routes.is_some() && auto_candidates(&state).len() >= 2 {
+        data.push(serde_json::json!({
+            "id": crate::spend_router::AUTO_MODEL,
+            "object": "model",
+            "created": created,
+            "owned_by": "tensorust",
         }));
     }
     Json(serde_json::json!({"object": "list", "data": data})).into_response()

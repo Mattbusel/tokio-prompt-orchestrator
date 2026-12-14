@@ -18,6 +18,9 @@
 //! `ALLOWED_ORIGINS` is set synchronously before the server is spawned and
 //! before the await that lets the scheduler run.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
+// ENV_MUTEX is held across server start on purpose: it serialises ALLOWED_ORIGINS
+// changes between tests until the server has read them.
+#![allow(clippy::await_holding_lock)]
 
 #![cfg(feature = "web-api")]
 

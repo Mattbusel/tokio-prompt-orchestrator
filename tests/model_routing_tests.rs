@@ -552,12 +552,17 @@ async fn models_endpoint_lists_the_configured_routes() {
         .iter()
         .map(|m| (m["id"].as_str().unwrap_or(""), m["owned_by"].as_str().unwrap_or("")))
         .collect();
-    assert_eq!(ids, vec![("echo", "echo"), ("gpt-*", "openai"), ("llama-3.1-8b", "llama_cpp")]);
+    // Two concrete models (the default "echo" and "llama-3.1-8b"): tensorust/auto is offered.
+    assert_eq!(
+        ids,
+        vec![("echo", "echo"), ("gpt-*", "openai"), ("llama-3.1-8b", "llama_cpp"), ("tensorust/auto", "tensorust")]
+    );
 
     let mut no_default = table;
     no_default.default_route = false;
     let base = start(Arc::new(EchoWorker::new()), Some(no_default)).await;
     let v: Value = client().get(format!("{base}/v1/models")).send().await.expect("sent").json().await.expect("json");
+    // Only one concrete model is left (gpt-* is a glob): nothing to choose, no tensorust/auto.
     assert_eq!(v["data"].as_array().map(Vec::len), Some(2), "{v}");
 }
 

@@ -144,6 +144,7 @@ pub mod provider_health;
 pub mod rate_limiter;
 pub mod semantic_cache;
 pub mod smart_router;
+pub mod spend_router;
 #[cfg(feature = "distributed")]
 pub mod distributed;
 pub mod enhanced;
