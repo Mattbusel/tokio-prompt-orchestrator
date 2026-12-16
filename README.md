@@ -1,18 +1,39 @@
-# tokio-prompt-orchestrator: the proxy in front of your LLM should not be the slow part
+# tokio-prompt-orchestrator: Your agents ask twice. You pay once.
 
 English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 [![crates.io](https://img.shields.io/crates/v/tokio-prompt-orchestrator.svg)](https://crates.io/crates/tokio-prompt-orchestrator) [![docs.rs](https://img.shields.io/docsrs/tokio-prompt-orchestrator)](https://docs.rs/tokio-prompt-orchestrator) [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![CI](https://github.com/Mattbusel/tokio-prompt-orchestrator/actions/workflows/ci.yml/badge.svg)](https://github.com/Mattbusel/tokio-prompt-orchestrator/actions/workflows/ci.yml)
 
-Python made the LLM gateway easy to write. It did not make it cheap to run. On the same 4 CPUs and the same mock upstream, the LiteLLM proxy added 7.8 ms per request, idled at 347 MB and topped out at 162 req/s; this one added 0.5 ms, idled at 55 MB and ran at 1,217 req/s, the upstream's own ceiling ([method and caveats](bench/vs-litellm/README.md)). It also sends a repeated prompt upstream once by default: 2,000 requests over 50 distinct prompts became 50 calls.
+**Agents repeat themselves. *The bill shouldn't.*** A drop-in, OpenAI-compatible proxy built for fleets of agents. It sends a repeated prompt upstream once, caps retries in dollars instead of attempts, and reserves the spend before the call, not after. It ran 24 Claude Code agents on one RTX 4070 at 26% of the expected API use.
 
-Ran 24 Claude Code agents on one RTX 4070. Cut API use to 26% of expected.
+| **+0.5 ms** | **2,000 → 50** | **26%** | **61** |
+|---|---|---|---|
+| [added per request; LiteLLM added 7.8 ms on the same 4 CPUs](https://github.com/Mattbusel/tokio-prompt-orchestrator/blob/main/bench/vs-litellm/README.md) | [requests over 50 distinct prompts became 50 upstream calls](https://github.com/Mattbusel/tokio-prompt-orchestrator/blob/main/bench/vs-litellm/README.md) | [of the expected API use, 24 Claude Code agents on one RTX 4070](https://github.com/Mattbusel/tokio-prompt-orchestrator) | [GitHub stars](https://github.com/Mattbusel/tokio-prompt-orchestrator/stargazers) |
 
-- Sends the same prompt once. Since 3.0 that includes sampled requests: an identical request inside the 5-minute window is a duplicate, not a new question. Want a fresh sample? Send `x-orchestrator-fresh: 1`.
-- Caps retries in dollars, not attempts. A retry count says nothing about money: three retries of a 200K-token agent context are dollars. `--retry-budget` (default $0.50 an hour plus 10% of real spend) refuses the retry that does not fit, and a 4xx is never retried.
-- Reserves the spend cap before the call. A budget checked after the call is a receipt.
-- Fails fast when the provider is down
-- Works with Anthropic, OpenAI, llama.cpp, vLLM
+```sh
+docker run --rm -p 8080:8080 ghcr.io/mattbusel/tokio-prompt-orchestrator
+```
+
+then `export OPENAI_BASE_URL=http://127.0.0.1:8080/v1` · your OpenAI client now goes through it, no code change · Anthropic, OpenAI, OpenRouter, Groq, vLLM, llama.cpp
+
+**Already done.**
+
+- **Fifteen times less overhead than the incumbent.** On the same 4 CPUs and the same mock upstream it added 0.5 ms per request where LiteLLM added 7.8, and ran 1,217 req/s, the upstream's own ceiling, against 162. [Method and caveats.](https://github.com/Mattbusel/tokio-prompt-orchestrator/blob/main/bench/vs-litellm/README.md)
+- **24 coding agents on one gaming GPU.** It ran 24 Claude Code agents on a single RTX 4070 and cut API use to 26% of what was expected.
+- **It counted what agents pay for twice.** Across 174,815 model calls in 6,669 public SWE-agent runs, 7.2% repeated the previous action and got the identical answer back, burning 10.9% of the tokens. [The findings.](https://github.com/Mattbusel/tokio-prompt-orchestrator/blob/main/docs/burn-findings.md)
+- **Retries written in dollars.** A retry count says nothing about money. `--retry-budget` refuses the retry that does not fit, never retries a 4xx, and the spend cap is reserved before the call, because a budget checked afterwards is a receipt.
+- **16 MB. Ready in 0.17 seconds.** A 16 MB image against 404 MB, 55 MB of memory at idle against 347 MB, first answer 0.17 s after start.
+- **Docker, Helm, Cargo.** One container, one Helm chart, one crate. Point any OpenAI SDK at it and nothing else changes.
+
+**Where this goes.**
+
+- **The front door for every agent fleet.** When one engineer runs dozens of agents, the proxy is where cost, rate and failure get decided. Built so that layer costs half a millisecond.
+- **Spend as a control signal.** Dollars, not attempts, decide what retries, what waits and what is refused.
+- **Memory before the model.** Every question a fleet has already asked answered without a network round trip.
+
+> **Tensorust Spend Router:** Picks the cheapest model that keeps quality for each prompt, plus a grounding check on every answer. Built to sit behind a gateway like this one. [See the Spend Router](https://router.tensorust.com)
+
+Project site: https://mattbusel.github.io/tokio-prompt-orchestrator/
 
 ## How much are you paying twice?
 
