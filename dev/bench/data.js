@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797257715265,
+  "lastUpdate": 1797436132588,
   "repoUrl": "https://github.com/Mattbusel/tokio-prompt-orchestrator",
   "entries": {
     "Pipeline Benchmarks": [
@@ -3854,6 +3854,90 @@ window.BENCHMARK_DATA = {
           {
             "name": "session_id_creation",
             "value": 10,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "mattbusel@gmail.com",
+            "name": "Matthew Charles Busel",
+            "username": "Mattbusel"
+          },
+          "committer": {
+            "email": "mattbusel@gmail.com",
+            "name": "Matthew Charles Busel",
+            "username": "Mattbusel"
+          },
+          "distinct": true,
+          "id": "d95837188494fbeac148cd4f6bf0f9fd7f5f517f",
+          "message": "README: identity pass\n\n- README: lead with the project identity (\"Your agents ask twice. You pay once.\"), proof numbers verified Dec 16 2026 with links, install, already done / where this goes, paid tier line; technical sections kept",
+          "timestamp": "2026-12-16T10:44:46-05:00",
+          "tree_id": "7d55e1a058b0931a1c049b18be106ed5cfe1eb74",
+          "url": "https://github.com/Mattbusel/tokio-prompt-orchestrator/commit/d95837188494fbeac148cd4f6bf0f9fd7f5f517f"
+        },
+        "date": 1797436129612,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "full_pipeline_echo_worker",
+            "value": 11151078,
+            "range": "± 115014",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/10",
+            "value": 51339114,
+            "range": "± 166575",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/50",
+            "value": 51429638,
+            "range": "± 286393",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/100",
+            "value": 51412488,
+            "range": "± 150658",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/512",
+            "value": 28696,
+            "range": "± 1089",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/1024",
+            "value": 28558,
+            "range": "± 1536",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/2048",
+            "value": 28688,
+            "range": "± 694",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "send_with_shed_normal",
+            "value": 148,
+            "range": "± 3",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "shard_session",
+            "value": 12,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "session_id_creation",
+            "value": 12,
             "range": "± 0",
             "unit": "ns/iter"
           }
