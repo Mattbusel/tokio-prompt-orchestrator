@@ -1,67 +1,292 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tokio-prompt-orchestrator: Your agents ask twice. You pay once.</title>
-<meta name="description" content="A Rust LLM proxy that sends a repeated prompt upstream once, caps retries in dollars and reserves spend before the call. +0.5 ms, 55 MB, drop-in for any OpenAI client.">
-<meta name="keywords" content="LLM proxy, LLM gateway, LiteLLM alternative, OpenAI compatible proxy, prompt deduplication, LLM cost, AI agents, Claude Code, Rust, Tokio, rate limiting, circuit breaker">
-<link rel="canonical" href="https://mattbusel.github.io/tokio-prompt-orchestrator/">
-<meta property="og:type" content="website"><meta property="og:url" content="https://mattbusel.github.io/tokio-prompt-orchestrator/"><meta property="og:site_name" content="tokio-prompt-orchestrator">
-<meta property="og:title" content="tokio-prompt-orchestrator: Your agents ask twice. You pay once."><meta property="og:description" content="It ran 24 Claude Code agents on one RTX 4070 at 26% of the expected API bill. +0.5 ms where LiteLLM adds 7.8. Open source, Rust.">
-<meta property="og:image" content="https://mattbusel.github.io/tokio-prompt-orchestrator/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="tokio-prompt-orchestrator: Your agents ask twice. You pay once."><meta name="twitter:description" content="It ran 24 Claude Code agents on one RTX 4070 at 26% of the expected API bill. +0.5 ms where LiteLLM adds 7.8. Open source, Rust."><meta name="twitter:image" content="https://mattbusel.github.io/tokio-prompt-orchestrator/og.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "tokio-prompt-orchestrator", "description": "A Rust LLM proxy that sends a repeated prompt upstream once, caps retries in dollars and reserves spend before the call. +0.5 ms, 55 MB, drop-in for any OpenAI client.", "url": "https://mattbusel.github.io/tokio-prompt-orchestrator/", "codeRepository": "https://github.com/Mattbusel/tokio-prompt-orchestrator", "programmingLanguage": "Rust", "license": "https://opensource.org/licenses/MIT", "keywords": "LLM proxy, LLM gateway, LiteLLM alternative, OpenAI compatible proxy, prompt deduplication, LLM cost, AI agents, Claude Code, Rust, Tokio, rate limiting, circuit breaker", "image": "https://mattbusel.github.io/tokio-prompt-orchestrator/og.png", "author": {"@type": "Person", "name": "Matthew Busel", "url": "https://github.com/Mattbusel"}, "publisher": {"@type": "Organization", "name": "Tensorust LLC", "url": "https://tensorust.com"}, "targetProduct": {"@type": "SoftwareApplication", "name": "tokio-prompt-orchestrator", "applicationCategory": "DeveloperApplication", "downloadUrl": "https://crates.io/crates/tokio-prompt-orchestrator", "operatingSystem": "Windows, macOS, Linux", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23ff8a3d'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet"><style>
-:root{--bg:#0a0b0d;--bg2:#101215;--bg3:#15181c;--text:#ebe9e4;--muted:#8d929c;--faint:#5a5f69;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);--accent:#ff8a3d;--sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,"Cascadia Code",monospace;--serif:"Instrument Serif",Georgia,serif;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration-color:var(--line2);text-underline-offset:3px}a:hover{text-decoration-color:var(--accent)}
-code{font-family:var(--mono);font-size:.86em;background:var(--bg3);padding:.1em .35em;border-radius:4px}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-header.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,11,13,.86);backdrop-filter:blur(10px);z-index:10}
-header.top .wrap{display:flex;align-items:center;gap:28px;height:60px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}.brand i{width:12px;height:12px;border-radius:3px;background:var(--accent);display:inline-block}
-nav{display:flex;gap:22px;margin-left:auto;font-size:14px;color:var(--muted)}nav a{text-decoration:none}nav a:hover{color:var(--text)}
-.hero{padding:84px 0 40px}.kicker{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:18px}
-.hero h1{font:400 clamp(40px,6.4vw,74px)/1.03 var(--serif);font-style:italic;letter-spacing:-.02em;margin:0 0 22px;max-width:17ch}
-.lede{font-size:19px;color:var(--muted);max-width:62ch;margin:0 0 30px}
-.install{border:1px solid var(--line2);border-radius:12px;background:var(--bg2);padding:14px;max-width:760px}
-.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button{background:none;border:1px solid transparent;color:var(--muted);font:500 13px var(--sans);padding:5px 10px;border-radius:6px;cursor:pointer}.tabs button.on{border-color:var(--line2);color:var(--text)}
-.line{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}.line code{background:none;padding:0;flex:1;overflow-x:auto;white-space:nowrap;font-size:14px}
-.copy{background:var(--text);color:var(--bg);border:0;border-radius:6px;font:600 13px var(--sans);padding:6px 12px;cursor:pointer}
-.then{font-size:13px;color:var(--faint);margin-top:10px}
-.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border:1px solid var(--line2);border-radius:12px;margin:34px 0 26px;overflow:hidden}
-.proof a{padding:18px 18px;text-decoration:none;border-left:1px solid var(--line)}.proof a:first-child{border-left:0}.proof a:hover{background:var(--bg2)}
-.proof b{display:block;font:400 34px/1.1 var(--serif);font-style:italic;color:var(--accent)}.proof span{font-size:13px;color:var(--muted)}
-.ctas{display:flex;gap:12px;flex-wrap:wrap}.btn{display:inline-flex;border:1px solid var(--line2);color:var(--text);font:500 14px var(--sans);padding:10px 16px;border-radius:8px;text-decoration:none}.btn.primary{background:var(--text);color:var(--bg)}
-section.band{padding:64px 0;border-top:1px solid var(--line)}section.band h2{font:400 34px/1.15 var(--serif);font-style:italic;margin:0 0 26px}
-.manifesto p{font:400 clamp(28px,4vw,44px)/1.15 var(--serif);font-style:italic;margin:0 0 16px;max-width:24ch}.manifesto p em{color:var(--accent)}.manifesto p.small{font:17px/1.6 var(--sans);font-style:normal;color:var(--muted);max-width:62ch}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0;border-top:1px solid var(--line)}
-.cards>div{padding:22px 22px 22px 0;border-bottom:1px solid var(--line)}.cards .n{font:500 12px var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.06em}.cards h3{font-size:17px;margin:6px 0}.cards p{margin:0;color:var(--muted);font-size:15px}
-ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:12px 0;border-bottom:1px solid var(--line);color:var(--muted)}ul.plain li b{color:var(--text)}
-.paid{border:1px solid var(--line2);border-radius:12px;padding:26px;background:var(--bg2);display:grid;grid-template-columns:1fr 1fr;gap:26px}.paid h3{margin:0 0 8px;font-size:15px}.paid p{margin:0 0 12px;color:var(--muted);font-size:15px}
-footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--faint);font-size:13px}footer a{color:var(--muted)}
-@media(max-width:700px){nav{display:none}.paid{grid-template-columns:1fr}.proof a{border-left:0;border-top:1px solid var(--line)}}
-</style></head>
-<body>
-<header class="top"><div class="wrap"><a class="brand" href="./"><i></i>tokio-prompt-orchestrator</a><nav><a href="#done">Already done</a><a href="#next">Where this goes</a><a href="https://github.com/Mattbusel/tokio-prompt-orchestrator">GitHub</a></nav></div></header>
-<main class="wrap">
-<section class="hero">
-<div class="kicker">tokio-prompt-orchestrator · the front door for agent fleets</div>
-<h1>Your agents ask twice. You pay once.</h1>
-<p class="lede">A drop-in, OpenAI-compatible proxy built for fleets of agents. It sends a repeated prompt upstream once, caps retries in dollars instead of attempts, and reserves the spend before the call, not after. It ran 24 Claude Code agents on one RTX 4070 at 26% of the expected API use.</p>
-<div class="install" role="group" aria-label="Install"><div class="tabs"><button class="on" data-cmd="docker run --rm -p 8080:8080 ghcr.io/mattbusel/tokio-prompt-orchestrator">Docker</button><button class="" data-cmd="cargo install --locked tokio-prompt-orchestrator --features web-api,tantivy">Cargo</button><button class="" data-cmd="helm install llm-proxy oci://ghcr.io/mattbusel/charts/tokio-prompt-orchestrator --set provider=openai">Kubernetes</button><button class="" data-cmd="cargo install --locked tokio-prompt-orchestrator --features cli --bin burn &amp;&amp; burn your_request_log.jsonl">Audit your logs</button></div>
-<div class="line"><code id="cmd">docker run --rm -p 8080:8080 ghcr.io/mattbusel/tokio-prompt-orchestrator</code><button class="copy" id="copy" aria-label="Copy install command">Copy</button></div>
-<div class="then">then <code>export OPENAI_BASE_URL=http://127.0.0.1:8080/v1</code> · your OpenAI client now goes through it, no code change · Anthropic, OpenAI, OpenRouter, Groq, vLLM, llama.cpp</div></div>
-<div class="proof"><a href="https://github.com/Mattbusel/tokio-prompt-orchestrator/blob/main/bench/vs-litellm/README.md"><b>+0.5 ms</b><span>added per request; LiteLLM added 7.8 ms on the same 4 CPUs</span></a><a href="https://github.com/Mattbusel/tokio-prompt-orchestrator/blob/main/bench/vs-litellm/README.md"><b>2,000 → 50</b><span>requests over 50 distinct prompts became 50 upstream calls</span></a><a href="https://github.com/Mattbusel/tokio-prompt-orchestrator"><b>26%</b><span>of the expected API use, 24 Claude Code agents on one RTX 4070</span></a><a href="https://github.com/Mattbusel/tokio-prompt-orchestrator/stargazers"><b>61</b><span>GitHub stars</span></a></div>
-<div class="ctas"><a class="btn primary" href="https://github.com/Mattbusel/tokio-prompt-orchestrator">Star on GitHub</a><a class="btn" href="https://github.com/Mattbusel/tokio-prompt-orchestrator/blob/main/bench/vs-litellm/README.md">See the benchmark</a><a class="btn" href="https://docs.rs/tokio-prompt-orchestrator">docs.rs</a></div>
-</section>
-<section class="band manifesto"><p>Agents repeat themselves.<br><em>The bill shouldn't.</em></p><p class="small">Same prompt, one call. Retries capped in dollars. Spend reserved before the call. The proxy in front of your model should never be the slow part, or the expensive one.</p></section>
-<section class="band" id="done"><h2>Already done.</h2><div class="cards"><div><div class="n">Speed</div><h3>Fifteen times less overhead than the incumbent.</h3><p>On the same 4 CPUs and the same mock upstream it added 0.5 ms per request where LiteLLM added 7.8, and ran 1,217 req/s, the upstream's own ceiling, against 162. <a href='https://github.com/Mattbusel/tokio-prompt-orchestrator/blob/main/bench/vs-litellm/README.md'>Method and caveats.</a></p></div><div><div class="n">Scale</div><h3>24 coding agents on one gaming GPU.</h3><p>It ran 24 Claude Code agents on a single RTX 4070 and cut API use to 26% of what was expected.</p></div><div><div class="n">Forensics</div><h3>It counted what agents pay for twice.</h3><p>Across 174,815 model calls in 6,669 public SWE-agent runs, 7.2% repeated the previous action and got the identical answer back, burning 10.9% of the tokens. <a href='https://github.com/Mattbusel/tokio-prompt-orchestrator/blob/main/docs/burn-findings.md'>The findings.</a></p></div><div><div class="n">Money</div><h3>Retries written in dollars.</h3><p>A retry count says nothing about money. <code>--retry-budget</code> refuses the retry that does not fit, never retries a 4xx, and the spend cap is reserved before the call, because a budget checked afterwards is a receipt.</p></div><div><div class="n">Footprint</div><h3>16 MB. Ready in 0.17 seconds.</h3><p>A 16 MB image against 404 MB, 55 MB of memory at idle against 347 MB, first answer 0.17 s after start.</p></div><div><div class="n">Reach</div><h3>Docker, Helm, Cargo.</h3><p>One container, one Helm chart, one crate. Point any OpenAI SDK at it and nothing else changes.</p></div></div></section>
-<section class="band" id="pro"><h2>Cut the bill twice.</h2><div class="paid"><div><h3>Open source: the proxy</h3><p>Deduplication, dollar-capped retries, spend reserved up front, circuit breaking. MIT, yours to run anywhere.</p></div><div><h3>Tensorust Spend Router</h3><p>Picks the cheapest model that keeps quality for each prompt, plus a grounding check on every answer. Built to sit behind a gateway like this one.</p><a class="btn primary" href="https://router.tensorust.com">See the Spend Router</a></div></div></section>
-<section class="band" id="next"><h2>Where this goes.</h2><ul class="plain"><li><b>The front door for every agent fleet.</b> When one engineer runs dozens of agents, the proxy is where cost, rate and failure get decided. Built so that layer costs half a millisecond.</li><li><b>Spend as a control signal.</b> Dollars, not attempts, decide what retries, what waits and what is refused.</li><li><b>Memory before the model.</b> Every question a fleet has already asked answered without a network round trip.</li></ul></section>
-</main>
-<footer><div class="wrap">tokio-prompt-orchestrator is open source (MIT) and built by <a href="https://tensorust.com">Tensorust LLC</a>. Numbers above were read from their linked public sources on Dec 16 2026. <a href="https://github.com/Mattbusel/tokio-prompt-orchestrator">Source</a> · <a href="zh/">ZH</a> <a href="ja/">JA</a> <a href="ko/">KO</a></div></footer>
-<script>
-const T=document.querySelectorAll('.tabs button'),C=document.getElementById('cmd');T.forEach(b=>b.onclick=()=>{T.forEach(x=>x.classList.remove('on'));b.classList.add('on');C.textContent=b.dataset.cmd});
-document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText(C.textContent);e.target.textContent='Copied'}catch(_){e.target.textContent='Select + copy'}setTimeout(()=>e.target.textContent='Copy',1600)};
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust LLM Request Orchestrator: dedup, circuit breaker</title>
+<meta name="description" content="Put a queue, dedup and a circuit breaker in front of Anthropic, OpenAI, llama.cpp or vLLM. Rust library, HTTP server and Windows, macOS, Linux downloads.">
+<link rel="canonical" href="https://tokio-prompt-orchestrator.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tokio-prompt-orchestrator.vercel.app/">
+<meta property="og:title" content="tokio-prompt-orchestrator: a Rust LLM request orchestrator">
+<meta property="og:description" content="Put a queue, dedup and a circuit breaker in front of Anthropic, OpenAI, llama.cpp or vLLM. Rust library, HTTP server and Windows, macOS, Linux downloads.">
+<meta property="og:image" content="https://tokio-prompt-orchestrator.vercel.app/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="tokio-prompt-orchestrator: dedup, circuit breaker and dead-letter queue in front of an LLM">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="tokio-prompt-orchestrator: a Rust LLM request orchestrator">
+<meta name="twitter:description" content="Put a queue, dedup and a circuit breaker in front of Anthropic, OpenAI, llama.cpp or vLLM. Rust library, HTTP server and Windows, macOS, Linux downloads.">
+<meta name="twitter:image" content="https://tokio-prompt-orchestrator.vercel.app/assets/social-preview.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "tokio-prompt-orchestrator",
+ "description": "Rust LLM request orchestrator: a bounded Tokio pipeline with deduplication, a circuit breaker, timeouts and a dead-letter queue in front of Anthropic, OpenAI, llama.cpp, vLLM or your own backend. Library, HTTP server and CLI.",
+ "applicationCategory": "DeveloperApplication",
+ "operatingSystem": "Windows, macOS, Linux",
+ "url": "https://tokio-prompt-orchestrator.vercel.app/",
+ "codeRepository": "https://gitlab.com/mattbusel/tokio-prompt-orchestrator",
+ "programmingLanguage": "Rust",
+ "license": "https://opensource.org/licenses/MIT",
+ "author": {
+  "@type": "Person",
+  "name": "Matthew Busel",
+  "url": "https://tensorust.com/"
+ },
+ "downloadUrl": "https://gitlab.com/mattbusel/tokio-prompt-orchestrator/-/releases/permalink/latest/downloads/orchestrator-windows-x86_64.exe",
+ "softwareVersion": "1.4.3",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "image": "https://tokio-prompt-orchestrator.vercel.app/assets/social-preview.png"
+}
 </script>
-</body></html>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1113'/%3E%3Cpath d='M5 10h9M5 16h9M5 22h9' stroke='%23f0b429' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M14 10c5 0 5 6 9 6M14 22c5 0 5-6 9-6M14 16h13' stroke='%232cc7a6' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/flow.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+  try { var t = localStorage.getItem("tpo-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<!-- i18n -->
+<link rel="alternate" hreflang="en" href="https://tokio-prompt-orchestrator.vercel.app/">
+<link rel="alternate" hreflang="zh-CN" href="https://tokio-prompt-orchestrator.vercel.app/zh/">
+<link rel="alternate" hreflang="ja" href="https://tokio-prompt-orchestrator.vercel.app/ja/">
+<link rel="alternate" hreflang="ko" href="https://tokio-prompt-orchestrator.vercel.app/ko/">
+<link rel="alternate" hreflang="x-default" href="https://tokio-prompt-orchestrator.vercel.app/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<style>.i18n-switch{display:block!important;position:relative;z-index:40;box-sizing:border-box;max-width:1200px;margin:0 auto!important;padding:6px 16px 0!important;border:0!important;background:none!important;text-align:right!important;font:13px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:normal!important;text-transform:none!important;opacity:.8}.i18n-switch a,.i18n-switch span{display:inline!important;margin:0!important;padding:0!important;font:inherit!important;color:inherit!important;background:none!important;border:0!important}.i18n-switch a{text-decoration:underline!important;text-underline-offset:2px}.i18n-switch [aria-current]{font-weight:600!important}</style>
+<!-- /i18n -->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="i18n-switch" role="navigation" aria-label="Language"><span aria-current="true">English</span> | <a href="zh/" hreflang="zh-CN" lang="zh-CN">简体中文</a> | <a href="ja/" hreflang="ja" lang="ja">日本語</a> | <a href="ko/" hreflang="ko" lang="ko">한국어</a></div>
+<header class="top">
+  <div class="wrap topbar">
+    <a class="mark" href="./"><span>tokio-prompt-</span><span class="dim">orchestrator</span></a>
+    <nav aria-label="Project links">
+      <a href="#quick-start">Quick start</a>
+      <a href="https://docs.rs/tokio-prompt-orchestrator">API docs</a>
+      <a href="https://crates.io/crates/tokio-prompt-orchestrator">crates.io</a>
+      <a href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator">GitHub</a>
+      <button class="theme" id="theme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero wrap">
+ <div class="hero-l">
+  <p class="eyebrow">Rust crate &middot; Tokio &middot; MIT</p>
+  <h1>Put a bounded pipeline between your users and your LLM.</h1>
+  <p class="lede">Duplicate prompts share one model call. A failing provider trips a circuit breaker so requests fail fast instead of piling up. Every request the pipeline drops lands in a dead-letter queue you can inspect and replay. Works with Anthropic, OpenAI, llama.cpp, vLLM or your own backend.</p>
+  <div class="cta">
+    <a class="btn dl" href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator/-/releases/permalink/latest/downloads/orchestrator-windows-x86_64.exe">Download for Windows (.exe)</a>
+    <a class="alt-dl" href="#quick-start">macOS, Linux, Homebrew, Scoop, cargo</a>
+    <div class="cmd"><code>cargo run --example llm_pipeline</code><button class="copy" data-copy="git clone https://gitlab.com/mattbusel/tokio-prompt-orchestrator &amp;&amp; cd tokio-prompt-orchestrator &amp;&amp; cargo run --example llm_pipeline" type="button">Copy</button></div>
+    <span class="hint">No API key. Runs the exact scenario drawn below.</span>
+  </div>
+ </div>
+ <div class="hero-r">
+    <div>
+      <h2 id="run-h">One real run, replayed</h2>
+      <p>12 requests from 4 users ask 3 questions, then 8 more arrive during a simulated provider outage. Every dot is a request; every timestamp is from the recorded run, played at one fifth speed.</p>
+    </div>
+    <div class="readout" aria-live="off">
+      <div><span class="k">clock</span><span class="v mono" id="r-clock">0.0 ms</span></div>
+      <div><span class="k">model calls</span><span class="v mono" id="r-calls">0</span></div>
+      <div><span class="k">answered</span><span class="v mono" id="r-ans">0</span></div>
+      <div><span class="k">breaker</span><span class="v mono st ok" id="r-br">closed</span></div>
+      <div><span class="k">in DLQ</span><span class="v mono" id="r-dlq">0</span></div>
+      <button type="button" id="r-play" class="btn">Play</button>
+    </div>
+ </div>
+</section>
+
+<section class="stage wrap" aria-label="Replay of one recorded run">
+  <div class="flow-card"><div id="flow" class="flow-host"><noscript><img src="assets/banner-dark.png" alt="Request flow of one run of the llm_pipeline example" style="width:100%"></noscript></div></div>
+  <p class="source mono">Source: <a href="data/llm_pipeline_trace.json">llm_pipeline_trace.json</a>, from <code>cargo run --example llm_pipeline</code> with the built-in mock model (300 ms per call), debug build, Windows x86_64.</p>
+</section>
+
+<section class="wrap feats" aria-label="What it does">
+  <article class="feat">
+    <h3><span class="sw q0"></span>Deduplication</h3>
+    <p>Identical prompts are keyed and coalesced. In the run, 12 requests became <b>3 model calls</b>; the 9 repeats were answered from the dedup cache in 0.3 ms total.</p>
+    <p class="api mono">enhanced::Deduplicator</p>
+  </article>
+  <article class="feat">
+    <h3><span class="sw bad"></span>Circuit breaker</h3>
+    <p>Wraps every worker call in stage 3. After <b>5 failures</b> it opens and the next requests are refused without touching the provider. It probes again after 60 s.</p>
+    <p class="api mono">enhanced::CircuitBreaker</p>
+  </article>
+  <article class="feat">
+    <h3><span class="sw ink"></span>Dead-letter queue</h3>
+    <p>Nothing is dropped silently. Full channels, timeouts, expired deadlines, failures and breaker refusals all land in a 1000-entry ring buffer with the reason.</p>
+    <p class="api mono">handles.dlq.drain()</p>
+  </article>
+  <article class="feat">
+    <h3><span class="sw q1"></span>Backpressure</h3>
+    <p>Five Tokio tasks joined by bounded channels (512, 512, 512, 1024, 512, 256). A slow model makes producers wait or shed, so memory stays flat under load.</p>
+    <p class="api mono">spawn_pipeline(worker)</p>
+  </article>
+</section>
+
+<section class="wrap split out" aria-labelledby="out-h">
+  <div>
+    <h2 id="out-h">What that run printed</h2>
+    <p>The example is about 200 lines and a good template for wiring your own backend. Set <code>PROVIDER=anthropic</code> or <code>PROVIDER=openai</code> with a key to make the same 3 calls against a real model; the outage is simulated in front of the provider, so it costs nothing.</p>
+    <p><a class="arrow" href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator/-/blob/main/examples/llm_pipeline.rs">Read examples/llm_pipeline.rs</a></p>
+  </div>
+  <div class="term" role="region" aria-label="Terminal output of cargo run --example llm_pipeline">
+    <div class="tbar"><i></i><i></i><i></i><span>cargo run --example llm_pipeline</span></div>
+    <pre id="llm-out" class="mono"></pre>
+  </div>
+</section>
+
+<section class="wrap arch" aria-labelledby="arch-h">
+  <h2 id="arch-h">How a request moves</h2>
+  <p>Stage 3 is where resilience lives: a deadline check, the circuit breaker and a timeout around your <code>ModelWorker</code>. Dedup, retries, caching, rate limits and load balancing are building blocks you wrap around the worker, exactly as the example does with <code>Deduplicator</code>.</p>
+  <picture>
+    <source srcset="assets/architecture-dark.svg" media="(prefers-color-scheme: dark)">
+    <img id="arch-img" src="assets/architecture-light.svg" alt="Five stages joined by bounded channels: retrieve, assemble, inference, post-process, stream. Stage 3 runs a deadline check, circuit breaker and timeout around the model worker. Dropped requests go to the dead-letter queue with a reason." width="1200" height="560" loading="lazy">
+  </picture>
+</section>
+
+<section class="wrap" id="quick-start" aria-labelledby="qs-h">
+  <h2 id="qs-h">Quick start</h2>
+  <div class="qs">
+    <div class="step">
+      <h3><span class="n">1</span>See it work</h3>
+      <p>Clone and run the example. No key, no network.</p>
+      <div class="code"><button class="copy" type="button" data-target="c1">Copy</button><pre id="c1" class="mono">git clone https://gitlab.com/mattbusel/tokio-prompt-orchestrator
+cd tokio-prompt-orchestrator
+cargo run --example llm_pipeline</pre></div>
+    </div>
+    <div class="step">
+      <h3><span class="n">2</span>Install and run the server</h3>
+      <p>Interactive terminal plus an HTTP API on port 8080. <code>echo</code> needs no key. Windows (one PowerShell line), Homebrew, Scoop and <code>cargo binstall</code>: see <a href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator#download">Download</a>.</p>
+      <div class="code"><button class="copy" type="button" data-target="c2">Copy</button><pre id="c2" class="mono">curl -fsSL https://gitlab.com/mattbusel/tokio-prompt-orchestrator/-/raw/main/install.sh | sh
+orchestrator --provider echo
+
+# then, from another terminal
+curl -s -X POST http://127.0.0.1:8080/api/v1/infer \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"What is backpressure?"}'</pre></div>
+    </div>
+    <div class="step">
+      <h3><span class="n">3</span>Use the library</h3>
+      <p>Swap <code>EchoWorker</code> for <code>AnthropicWorker</code>, <code>OpenAiWorker</code>, <code>LlamaCppWorker</code> or <code>VllmWorker</code>.</p>
+      <div class="code"><button class="copy" type="button" data-target="c3">Copy</button><pre id="c3" class="mono">[dependencies]
+tokio-prompt-orchestrator = "1.4"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }</pre></div>
+    </div>
+  </div>
+  <div class="code wide"><button class="copy" type="button" data-target="c4">Copy</button><pre id="c4" class="mono"><span class="kw">use</span> std::{collections::HashMap, sync::Arc};
+<span class="kw">use</span> tokio_prompt_orchestrator::{spawn_pipeline, EchoWorker, ModelWorker, PromptRequest, SessionId};
+
+<span class="at">#[tokio::main]</span>
+<span class="kw">async fn</span> main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    <span class="kw">let</span> worker: Arc&lt;dyn ModelWorker&gt; = Arc::new(EchoWorker::new());
+    <span class="kw">let</span> handles = spawn_pipeline(worker);
+    <span class="kw">let mut</span> output = handles.take_output_rx().<span class="kw">await</span>.ok_or(<span class="st">"output taken"</span>)?;
+
+    handles.input_tx.send(PromptRequest {
+        session: SessionId::new(<span class="st">"demo"</span>),
+        request_id: <span class="st">"req-1"</span>.into(),
+        input: <span class="st">"Hello, pipeline!"</span>.into(),
+        meta: HashMap::new(),
+        deadline: None,
+    }).<span class="kw">await</span>?;
+
+    <span class="kw">if let</span> Some(out) = output.recv().<span class="kw">await</span> { println!(<span class="st">"{}"</span>, out.text); }
+    <span class="kw">for</span> dropped <span class="kw">in</span> handles.dlq.drain() { println!(<span class="st">"dropped {}: {}"</span>, dropped.request_id, dropped.reason); }
+    Ok(())
+}</pre></div>
+</section>
+
+<section class="wrap split out" aria-labelledby="srv-h">
+  <div>
+    <h2 id="srv-h">The server, for agents and tools</h2>
+    <p>The <code>orchestrator</code> binary runs a terminal prompt and a REST, SSE and WebSocket API side by side. Post a prompt, get a request id, then fetch the result; <code>/health</code> reports the breaker state and queue depth.</p>
+    <p>Claude Desktop and Claude Code connect through the separate <code>mcp</code> binary over stdio: <a class="arrow" href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator/-/blob/main/examples/mcp_claude_desktop.md">MCP setup</a></p>
+    <p class="note">Windows: <a href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator/-/releases/permalink/latest/downloads/orchestrator-windows-x86_64.exe">download the .exe</a> and double-click it; pick <code>echo</code> in the setup to try it with no key.</p>
+  </div>
+  <img class="shot" src="assets/terminal-server.png" alt="The orchestrator started with --provider echo, answering one prompt typed in the terminal and one sent with curl to /api/v1/infer" width="1184" height="607" loading="lazy">
+</section>
+
+<section class="wrap" aria-labelledby="more-h">
+  <h2 id="more-h">Also in the box</h2>
+  <div class="grid">
+    <div class="cell">
+      <h3>Rate limiter</h3>
+      <p>Per-model sliding window plus token bucket. Real output for a 10 requests per minute limit:</p>
+      <pre class="mono small">req-01 ok
+...
+req-10 ok
+req-11 throttled: sliding window limit exceeded; window resets in 60001 ms
+req-12 throttled: sliding window limit exceeded; window resets in 60001 ms</pre>
+      <p class="api mono">rate_limiter::RateLimiterRegistry</p>
+    </div>
+    <div class="cell">
+      <h3>Backends</h3>
+      <p>Anthropic, OpenAI, llama.cpp and vLLM workers, an offline <code>EchoWorker</code>, and <code>LoadBalancedWorker</code> for round-robin or least-loaded pools. Implement one async trait for anything else.</p>
+      <p class="api mono">trait ModelWorker</p>
+    </div>
+    <div class="cell">
+      <h3>Terminal dashboard</h3>
+      <p>Queue depths, breaker states, dedup savings and a log panel in a Ratatui TUI. It ships with a mock-data mode for a look without a running pipeline.</p>
+      <p class="api mono">cargo run --bin tui --features tui</p>
+    </div>
+    <div class="cell">
+      <h3>Opt-in extras</h3>
+      <p>Feature flags add Prometheus metrics, OpenTelemetry tracing, Redis-backed distributed dedup, prompt templates, A/B tests and a self-tuning control loop. The default build has no optional dependencies.</p>
+      <p class="api mono">--features full</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="bench-h">
+  <h2 id="bench-h">Overhead</h2>
+  <p>From the last recorded run in <a href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator/-/blob/main/BENCHMARKS.md">BENCHMARKS.md</a> (Windows, x86_64, <code>EchoWorker</code>, so no network or model time).</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Measurement</th><th scope="col" class="r">p50</th></tr></thead>
+    <tbody>
+      <tr><td>Rate limiter check</td><td class="r mono">110 ns</td></tr>
+      <tr><td><code>send_with_shed</code> (non-blocking send with shedding)</td><td class="r mono">204 ns</td></tr>
+      <tr><td>Circuit breaker check, closed</td><td class="r mono">~0.4 &micro;s</td></tr>
+      <tr><td>Dedup check, cached</td><td class="r mono">~1.5 &micro;s</td></tr>
+      <tr><td>100 identical concurrent prompts with dedup, one inference</td><td class="r mono">52.6 &micro;s total</td></tr>
+      <tr><td>1000 concurrent <code>EchoWorker</code> calls</td><td class="r mono">7.1 ms total</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <div>
+    <span class="mark small"><span>tokio-prompt-</span><span class="dim">orchestrator</span></span>
+    <p>MIT licensed. Known gaps are tracked in the open: the Dockerfile does not build a working image yet (<a href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator">#5</a>), and the RAG stage has no real retriever trait yet (<a href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator">#6</a>).</p>
+  </div>
+  <nav aria-label="Footer links">
+    <a href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator">Source</a>
+    <a href="https://docs.rs/tokio-prompt-orchestrator">docs.rs</a>
+    <a href="https://docs.rs/tokio-prompt-orchestrator">API docs (main)</a>
+    <a href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator/-/blob/main/BENCHMARKS.md">Benchmarks</a>
+    <a href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator/-/releases">Releases</a>
+    <a href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator/-/issues">Issues</a>
+  </nav>
+</footer>
+
+<script src="assets/flow.js"></script>
+<script src="assets/replay.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
