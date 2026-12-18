@@ -14,7 +14,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! tokio-prompt-orchestrator = "2"
+//! tokio-prompt-orchestrator = "3"
 //! tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 //! ```
 //!

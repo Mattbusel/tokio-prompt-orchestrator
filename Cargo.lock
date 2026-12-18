@@ -5400,7 +5400,7 @@ dependencies = [
 
 [[package]]
 name = "tokio-prompt-orchestrator"
-version = "3.1.1"
+version = "3.1.2"
 dependencies = [
  "async-nats",
  "async-openai",

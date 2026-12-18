@@ -3,13 +3,13 @@ members = [".", "crates/llm-resilience"]
 
 [package]
 name = "tokio-prompt-orchestrator"
-version = "3.1.1"
+version = "3.1.2"
 edition = "2021"
 rust-version = "1.88"
 default-run = "orchestrator"
 description = "Cap retry spending during provider outages. Stress-test a shared dollar limit in Rust, deduplicate repeated prompts and route OpenAI-compatible requests through the gateway."
 documentation = "https://docs.rs/tokio-prompt-orchestrator"
-homepage = "https://tokio-prompt-orchestrator.vercel.app/"
+homepage = "https://mattbusel.github.io/tokio-prompt-orchestrator/"
 repository = "https://github.com/Mattbusel/tokio-prompt-orchestrator"
 license = "MIT"
 readme = "README.md"

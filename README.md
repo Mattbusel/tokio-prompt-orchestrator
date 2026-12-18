@@ -12,6 +12,12 @@ cargo run -p llm-resilience --example retry_storm -- 100 25 32
 
 Arguments are the cap in cents, estimated retry cost in cents and concurrent workers (1 to 128). This exercises RetrySpend in one process. It sends no provider requests. Use a shared coordinator for limits across replicas.
 
+**Replay a mix of provider failures** with a 100-cent budget. Each input row contains the HTTP status and projected retry cost in cents. The command below admits the first retry, skips the invalid request and blocks the last retry. It prints one CSV row per decision and sends no network requests.
+
+```sh
+printf '429 75\n400 20\n503 50\n' | cargo run --example retry_trace -- 100
+```
+
 LiteLLM offers budgets across keys and teams. Embed this limiter when you need to bound retry costs inside a Rust worker before it resends a request.
 
 [Explore managed spend routing](https://router.tensorust.com/?utm_source=tokio-prompt-orchestrator&utm_campaign=retry)

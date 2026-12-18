@@ -1,0 +1,91 @@
+name: Publish Rust crate
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact crate version to publish, without v
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crates-io-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: .
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  RELEASE_VERSION: ${{ inputs.version }}
+
+jobs:
+  verify:
+    if: github.repository == 'Mattbusel/tokio-prompt-orchestrator' && github.ref == 'refs/heads/main' && github.actor == 'Mattbusel' && github.triggering_actor == 'Mattbusel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check name and release version
+        run: |
+          python3 - <<'PY'
+          import os, tomllib
+          with open('Cargo.toml', 'rb') as f:
+              package = tomllib.load(f)['package']
+          if (package['name'], package['version']) != ('tokio-prompt-orchestrator', os.environ['RELEASE_VERSION']):
+              raise SystemExit('Release must match the checked-out package')
+          PY
+      - name: Verify source distribution
+        run: |
+          cargo package --list -p tokio-prompt-orchestrator > "$RUNNER_TEMP/contents"
+          grep -Fx 'examples/retry_trace.rs' "$RUNNER_TEMP/contents"
+          cargo publish --dry-run --registry crates-io -p tokio-prompt-orchestrator
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: crates-io
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Authenticate for this release
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1
+        id: auth
+      # Build verification ran in the unprivileged job at the same commit.
+      - name: Publish the verified version
+        run: cargo publish --no-verify --registry crates-io -p "tokio-prompt-orchestrator@$RELEASE_VERSION"
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+      - name: Check the live registry
+        run: |
+          python3 - <<'PY'
+          import json, os, time, tomllib, urllib.error, urllib.request
+          with open('Cargo.toml', 'rb') as f:
+              package = tomllib.load(f)['package']
+          url = 'https://crates.io/api/v1/crates/tokio-prompt-orchestrator/' + os.environ['RELEASE_VERSION']
+          req = urllib.request.Request(url, headers={'User-Agent': 'GitHub release verification (github.com/Mattbusel/tokio-prompt-orchestrator)'})
+          for attempt in range(10):
+              try:
+                  with urllib.request.urlopen(req, timeout=15) as response:
+                      version = json.load(response)['version']
+                  break
+              except urllib.error.HTTPError as err:
+                  if err.code != 404 or attempt == 9:
+                      raise
+                  time.sleep(6)
+          if version['num'] != package['version'] or version['yanked'] or version['description'] != package['description']:
+              raise SystemExit('Registry metadata mismatch')
+          print('Verified', url, version['checksum'])
+          PY
