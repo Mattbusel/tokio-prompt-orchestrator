@@ -27,7 +27,12 @@ fn main() {
             })
             .collect();
         jobs.into_iter()
-            .map(|j| usize::from(j.join().unwrap()))
+            .map(|j| {
+                usize::from(j.join().unwrap_or_else(|_| {
+                    eprintln!("retry worker failed");
+                    std::process::exit(1)
+                }))
+            })
             .sum::<usize>()
     });
     let reserved = admitted as u64 * u64::from(cost);
