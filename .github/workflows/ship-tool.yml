@@ -1,0 +1,90 @@
+name: Ship retry-trace tools
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ship-tool.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ship-retry-trace
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'Mattbusel/tokio-prompt-orchestrator' && github.actor == 'Mattbusel' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+      CARGO_PROFILE_RELEASE_STRIP: symbols
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Compile, check success and failure cases, stage a standalone executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --release --example retry_trace
+          exe=target/release/examples/retry_trace
+          asset=retry-trace-linux-x64
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            exe+=.exe
+            asset=retry-trace-windows-x64.exe
+          fi
+          printf '429 75\n400 20\n503 50\n' | "$exe" 100 > results
+          grep -F '3,503,50,blocked,25' results
+          if echo '429 0' | "$exe" 100; then exit 1; fi
+          mkdir -p dist
+          cp "$exe" "dist/$asset"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: binary-${{ runner.os }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: binary-*
+          merge-multiple: true
+          path: dist
+      - name: Publish versioned tools without replacing the main release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd dist
+          test -s retry-trace-linux-x64
+          test -s retry-trace-windows-x64.exe
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+          cat > ../notes.md <<'END_NOTES'
+          Replay HTTP status codes and estimated retry costs against a fixed budget in cents. See which retries get through before changing production settings. Each input line takes a status and cost in cents separated by a space.
+
+          Download the x86-64 executable for your platform and check its hash against SHA256SUMS. On Linux, use `chmod +x retry-trace-linux-x64`. Windows binaries are unsigned.
+
+          ```sh
+          ./retry-trace-linux-x64 100 < requests.txt > decisions.csv
+          ```
+
+          [Input format and sample](https://github.com/Mattbusel/tokio-prompt-orchestrator#readme) · [Route live requests with shared spending controls](https://router.tensorust.com/?utm_source=retry_trace&utm_medium=github_release)
+          END_NOTES
+          gh release create retry-trace-v3.1.2 --target "$GITHUB_SHA" --latest=false --title "LLM retry budget replay 3.1.2" --notes-file ../notes.md ./*
+          gh release view retry-trace-v3.1.2 --json url,assets --jq '{url,files:[.assets[].name]}'
