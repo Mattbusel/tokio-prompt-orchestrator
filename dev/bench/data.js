@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797609179156,
+  "lastUpdate": 1797609574177,
   "repoUrl": "https://github.com/Mattbusel/tokio-prompt-orchestrator",
   "entries": {
     "Pipeline Benchmarks": [
@@ -4358,6 +4358,90 @@ window.BENCHMARK_DATA = {
           {
             "name": "session_id_creation",
             "value": 7,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "mattbusel@gmail.com",
+            "name": "Matthew Charles Vladislav Busel",
+            "username": "Mattbusel"
+          },
+          "committer": {
+            "email": "mattbusel@gmail.com",
+            "name": "Matthew Charles Vladislav Busel",
+            "username": "Mattbusel"
+          },
+          "distinct": true,
+          "id": "0acd126cade039d0ec4bafd758ca71f05de837a7",
+          "message": "[docs] Add a runnable retry-trace workflow and Windows and Linux installs",
+          "timestamp": "2026-12-18T10:51:00-05:00",
+          "tree_id": "ab98cb7ed8538fe307ac333b2b2625a87606c75b",
+          "url": "https://github.com/Mattbusel/tokio-prompt-orchestrator/commit/0acd126cade039d0ec4bafd758ca71f05de837a7"
+        },
+        "date": 1797609571124,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "full_pipeline_echo_worker",
+            "value": 11170152,
+            "range": "± 115572",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/10",
+            "value": 51316745,
+            "range": "± 232650",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/50",
+            "value": 51246196,
+            "range": "± 182796",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/100",
+            "value": 51372388,
+            "range": "± 144302",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/512",
+            "value": 29464,
+            "range": "± 784",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/1024",
+            "value": 30360,
+            "range": "± 973",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/2048",
+            "value": 29259,
+            "range": "± 675",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "send_with_shed_normal",
+            "value": 152,
+            "range": "± 13",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "shard_session",
+            "value": 12,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "session_id_creation",
+            "value": 12,
             "range": "± 0",
             "unit": "ns/iter"
           }
