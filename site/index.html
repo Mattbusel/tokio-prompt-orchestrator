@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rust LLM Request Orchestrator: dedup, circuit breaker</title>
-<meta name="description" content="Put a queue, dedup and a circuit breaker in front of Anthropic, OpenAI, llama.cpp or vLLM. Rust library, HTTP server and Windows, macOS, Linux downloads.">
+<title>LLM retry budgets for parallel AI agents | tokio-prompt-orchestrator</title>
+<meta name="description" content="Cap retry spending during provider outages. Stress-test a shared dollar limit in Rust, deduplicate repeated prompts and route OpenAI-compatible requests through the gateway.">
 <link rel="canonical" href="https://tokio-prompt-orchestrator.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tokio-prompt-orchestrator.vercel.app/">
-<meta property="og:title" content="tokio-prompt-orchestrator: a Rust LLM request orchestrator">
-<meta property="og:description" content="Put a queue, dedup and a circuit breaker in front of Anthropic, OpenAI, llama.cpp or vLLM. Rust library, HTTP server and Windows, macOS, Linux downloads.">
+<meta property="og:title" content="LLM retry budgets for parallel AI agents | tokio-prompt-orchestrator">
+<meta property="og:description" content="Cap retry spending during provider outages. Stress-test a shared dollar limit in Rust, deduplicate repeated prompts and route OpenAI-compatible requests through the gateway.">
 <meta property="og:image" content="https://tokio-prompt-orchestrator.vercel.app/assets/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="tokio-prompt-orchestrator: dedup, circuit breaker and dead-letter queue in front of an LLM">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="tokio-prompt-orchestrator: a Rust LLM request orchestrator">
-<meta name="twitter:description" content="Put a queue, dedup and a circuit breaker in front of Anthropic, OpenAI, llama.cpp or vLLM. Rust library, HTTP server and Windows, macOS, Linux downloads.">
+<meta name="twitter:title" content="LLM retry budgets for parallel AI agents | tokio-prompt-orchestrator">
+<meta name="twitter:description" content="Cap retry spending during provider outages. Stress-test a shared dollar limit in Rust, deduplicate repeated prompts and route OpenAI-compatible requests through the gateway.">
 <meta name="twitter:image" content="https://tokio-prompt-orchestrator.vercel.app/assets/social-preview.png">
 <script type="application/ld+json">
 {
@@ -84,8 +84,9 @@
 <section class="hero wrap">
  <div class="hero-l">
   <p class="eyebrow">Rust crate &middot; Tokio &middot; MIT</p>
-  <h1>Put a bounded pipeline between your users and your LLM.</h1>
-  <p class="lede">Duplicate prompts share one model call. A failing provider trips a circuit breaker so requests fail fast instead of piling up. Every request the pipeline drops lands in a dead-letter queue you can inspect and replay. Works with Anthropic, OpenAI, llama.cpp, vLLM or your own backend.</p>
+  <h1>LLM retry budgets for parallel AI agents</h1>
+  <p class="lede">Cap retry spending during provider outages. Stress-test a shared dollar limit in Rust, deduplicate repeated prompts and route OpenAI-compatible requests through the gateway.</p>
+<p><a href="https://github.com/Mattbusel/tokio-prompt-orchestrator#readme">Run the example</a> &middot; <a href="https://router.tensorust.com/?utm_source=tokio-prompt-orchestrator&amp;utm_campaign=retry">Explore managed spend routing</a></p>
   <div class="cta">
     <a class="btn dl" href="https://gitlab.com/mattbusel/tokio-prompt-orchestrator/-/releases/permalink/latest/downloads/orchestrator-windows-x86_64.exe">Download for Windows (.exe)</a>
     <a class="alt-dl" href="#quick-start">macOS, Linux, Homebrew, Scoop, cargo</a>

@@ -1,4 +1,22 @@
-# tokio-prompt-orchestrator: Your agents ask twice. You pay once.
+# tokio-prompt-orchestrator | LLM retry budgets for parallel AI agents
+
+Cap retry spending during provider outages. Stress-test a shared dollar limit in Rust, deduplicate repeated prompts and route OpenAI-compatible requests through the gateway.
+
+**Try it locally** with stable Rust and Cargo from [the repository](https://github.com/Mattbusel/tokio-prompt-orchestrator). Run these commands from the repository root.
+
+```sh
+cargo run -p llm-resilience --example retry_storm -- 100 25 32
+```
+
+**Sample result** — 32 workers requested 25 cents each. The limiter admitted 4 and blocked 28, reserving $1 against $8 requested.
+
+Arguments are the cap in cents, estimated retry cost in cents and concurrent workers (1 to 128). This exercises RetrySpend in one process. It sends no provider requests. Use a shared coordinator for limits across replicas.
+
+LiteLLM offers budgets across keys and teams. Embed this limiter when you need to bound retry costs inside a Rust worker before it resends a request.
+
+[Explore managed spend routing](https://router.tensorust.com/?utm_source=tokio-prompt-orchestrator&utm_campaign=retry)
+
+## Library and installation
 
 English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 

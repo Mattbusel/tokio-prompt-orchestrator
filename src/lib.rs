@@ -1,3 +1,9 @@
+//! ## LLM retry budgets for parallel AI agents
+//!
+//! Cap retry spending during provider outages. Stress-test a shared dollar limit in Rust, deduplicate repeated prompts and route OpenAI-compatible requests through the gateway.
+//!
+//! [Run the retry_storm example](https://github.com/Mattbusel/tokio-prompt-orchestrator#readme) from a checkout. Arguments are the cap in cents, estimated retry cost in cents and concurrent workers (1 to 128). This exercises RetrySpend in one process. It sends no provider requests. Use a shared coordinator for limits across replicas.
+//!
 //! Put a queue, deduplication and a circuit breaker between your app and an LLM
 //! provider, so repeated prompts cost one call and an outage fails fast instead
 //! of piling up.
