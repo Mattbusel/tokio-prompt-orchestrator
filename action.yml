@@ -1,0 +1,60 @@
+name: 'LLM Retry Budget Replay'
+description: 'Replay provider outages against a shared LLM retry budget'
+branding:
+  icon: 'refresh-cw'
+  color: 'orange'
+inputs:
+  trace:
+    description: 'File containing HTTP status and estimated retry cost in whole cents per line'
+    required: true
+  budget_cents:
+    description: 'Maximum retry spend for this outage window in positive whole cents'
+    required: true
+  fail_on_block:
+    description: 'Fail when a retry would exceed the budget'
+    required: false
+    default: 'false'
+outputs:
+  report:
+    description: 'Absolute path to the local CSV file for the next step in this job'
+    value: ${{ steps.run.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - name: LLM Retry Budget Replay
+      id: run
+      shell: bash
+      env:
+        TRACE: ${{ inputs.trace }}
+        BUDGET_CENTS: ${{ inputs.budget_cents }}
+        FAIL_ON_BLOCK: ${{ inputs.fail_on_block }}
+      run: |
+        set -euo pipefail
+        if [[ "$RUNNER_OS" != Linux || "$RUNNER_ARCH" != X64 ]]; then
+          echo "Use a Linux x64 runner with glibc 2.35 or later."
+          exit 2
+        fi
+        dir=$(mktemp -d "$RUNNER_TEMP/retry-trace.XXXXXXXX")
+        tool="$dir/retry-trace"
+        report="$dir/report.csv"
+        trap 'rm -f -- "$tool"' EXIT
+        curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 90 \
+          'https://github.com/Mattbusel/tokio-prompt-orchestrator/releases/download/retry-trace-v3.1.2/retry-trace-linux-x64' -o "$tool"
+        printf '%s  %s\n' '6e9e5eff6e94e692d0d5c161389ed962f7a67a7ebef690a65bd9f5612bee9aaa' "$tool" | sha256sum --check --status
+        chmod 700 "$tool"
+        check_file() {
+          local p
+          p=$(realpath -e -- "$1" 2>/dev/null) || { echo "Input file missing"; exit 2; }
+          [[ "$p" == "$GITHUB_WORKSPACE/"* && -f "$p" && -s "$p" ]] || { echo "Expected a nonempty file in the workspace"; exit 2; }
+        }
+        rc=0
+        check_file "$TRACE"
+        [[ "$FAIL_ON_BLOCK" == true || "$FAIL_ON_BLOCK" == false ]] || exit 2
+        "$tool" "$BUDGET_CENTS" < "$TRACE" > "$report" || rc=$?
+        if (( rc == 0 )); then
+          blocked=$(awk -F, '$4=="blocked"{n++}END{print n+0}' "$report")
+          awk -F, 'NR>1{n[$4]++}END{printf "**Retries** · %d granted, %d blocked, %d skipped, %d cents left\n",n["retry"],n["blocked"],n["skip"],$5}' "$report" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$FAIL_ON_BLOCK" == true && "$blocked" != 0 ]]; then rc=1; fi
+        fi
+        if [[ -s "$report" ]]; then printf 'report=%s\n' "$report" >> "$GITHUB_OUTPUT"; fi
+        exit "$rc"

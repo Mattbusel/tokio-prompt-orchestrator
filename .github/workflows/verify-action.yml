@@ -1,0 +1,42 @@
+name: Verify retry-trace action
+on:
+  push:
+    paths:
+      - 'action.yml'
+      - '.github/workflows/verify-action.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          printf '429 75\n400 20\n503 50\n' > requests.txt
+      - uses: ./
+        id: good
+        with:
+          trace: 'requests.txt'
+          budget_cents: '100'
+          fail_on_block: 'false'
+      - name: Verify output
+        env:
+          REPORT: ${{ steps.good.outputs.report }}
+        run: |
+          set -euo pipefail
+          test -s "$REPORT"
+          grep -Fx '3,503,50,blocked,25' "$REPORT"
+      - uses: ./
+        id: bad
+        continue-on-error: true
+        with:
+          trace: 'requests.txt'
+          budget_cents: '100'
+          fail_on_block: 'true'
+      - name: Reject a false pass
+        if: steps.bad.outcome != 'failure'
+        run: exit 1
