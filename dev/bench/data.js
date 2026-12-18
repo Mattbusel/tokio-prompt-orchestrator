@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797605006281,
+  "lastUpdate": 1797605481831,
   "repoUrl": "https://github.com/Mattbusel/tokio-prompt-orchestrator",
   "entries": {
     "Pipeline Benchmarks": [
@@ -4022,6 +4022,90 @@ window.BENCHMARK_DATA = {
           {
             "name": "session_id_creation",
             "value": 11,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "mattbusel@gmail.com",
+            "name": "Matthew Charles Vladislav Busel",
+            "username": "Mattbusel"
+          },
+          "committer": {
+            "email": "mattbusel@gmail.com",
+            "name": "Matthew Charles Vladislav Busel",
+            "username": "Mattbusel"
+          },
+          "distinct": true,
+          "id": "46d770d3d35b14597e7d95b4129fe4922ac9b92f",
+          "message": "[fix] Report retry worker failures without unwrapping joins",
+          "timestamp": "2026-12-18T09:44:52-05:00",
+          "tree_id": "7c91751cf68560179704d07bf76a7bb2a28ce8ad",
+          "url": "https://github.com/Mattbusel/tokio-prompt-orchestrator/commit/46d770d3d35b14597e7d95b4129fe4922ac9b92f"
+        },
+        "date": 1797605479117,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "full_pipeline_echo_worker",
+            "value": 11237917,
+            "range": "± 119279",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/10",
+            "value": 51200280,
+            "range": "± 120969",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/50",
+            "value": 51305827,
+            "range": "± 116877",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/100",
+            "value": 51064771,
+            "range": "± 265462",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/512",
+            "value": 21828,
+            "range": "± 656",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/1024",
+            "value": 21655,
+            "range": "± 2018",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/2048",
+            "value": 21868,
+            "range": "± 652",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "send_with_shed_normal",
+            "value": 130,
+            "range": "± 2",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "shard_session",
+            "value": 9,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "session_id_creation",
+            "value": 10,
             "range": "± 0",
             "unit": "ns/iter"
           }
