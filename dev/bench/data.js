@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797605481831,
+  "lastUpdate": 1797607258940,
   "repoUrl": "https://github.com/Mattbusel/tokio-prompt-orchestrator",
   "entries": {
     "Pipeline Benchmarks": [
@@ -4106,6 +4106,90 @@ window.BENCHMARK_DATA = {
           {
             "name": "session_id_creation",
             "value": 10,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "mattbusel@gmail.com",
+            "name": "Matthew Charles Vladislav Busel",
+            "username": "Mattbusel"
+          },
+          "committer": {
+            "email": "mattbusel@gmail.com",
+            "name": "Matthew Charles Vladislav Busel",
+            "username": "Mattbusel"
+          },
+          "distinct": true,
+          "id": "377aec4080d1fef1cbef97959807d8bdb3615216",
+          "message": "[feat] tokio-prompt-orchestrator 3.1.2 with verified Cargo publishing\n\nReplay HTTP errors and per-request costs with `retry_trace` before changing gateway budgets.",
+          "timestamp": "2026-12-18T10:11:04-05:00",
+          "tree_id": "a3876e127e4e8954a46e0c4186631381d018007f",
+          "url": "https://github.com/Mattbusel/tokio-prompt-orchestrator/commit/377aec4080d1fef1cbef97959807d8bdb3615216"
+        },
+        "date": 1797607256170,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "full_pipeline_echo_worker",
+            "value": 11012816,
+            "range": "± 101240",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/10",
+            "value": 51196572,
+            "range": "± 155029",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/50",
+            "value": 51267333,
+            "range": "± 106317",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/100",
+            "value": 51176687,
+            "range": "± 285110",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/512",
+            "value": 21048,
+            "range": "± 10542",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/1024",
+            "value": 21195,
+            "range": "± 4463",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/2048",
+            "value": 20243,
+            "range": "± 465",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "send_with_shed_normal",
+            "value": 192,
+            "range": "± 23",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "shard_session",
+            "value": 7,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "session_id_creation",
+            "value": 6,
             "range": "± 0",
             "unit": "ns/iter"
           }
