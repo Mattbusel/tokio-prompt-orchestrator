@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797610415894,
+  "lastUpdate": 1797611439287,
   "repoUrl": "https://github.com/Mattbusel/tokio-prompt-orchestrator",
   "entries": {
     "Pipeline Benchmarks": [
@@ -4514,6 +4514,90 @@ window.BENCHMARK_DATA = {
           {
             "name": "send_with_shed_normal",
             "value": 125,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "shard_session",
+            "value": 9,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "session_id_creation",
+            "value": 10,
+            "range": "± 0",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "mattbusel@gmail.com",
+            "name": "Matthew Charles Vladislav Busel",
+            "username": "Mattbusel"
+          },
+          "committer": {
+            "email": "mattbusel@gmail.com",
+            "name": "Matthew Charles Vladislav Busel",
+            "username": "Mattbusel"
+          },
+          "distinct": true,
+          "id": "cd3863bc7f1f36e74154a36c4da1fd7d603db615",
+          "message": "[feat] Add LLM retry budget simulator with local calculation and export",
+          "timestamp": "2026-12-18T11:15:48-05:00",
+          "tree_id": "54e82d9d402bb4fb83e09ec7e4a669a5abeb9404",
+          "url": "https://github.com/Mattbusel/tokio-prompt-orchestrator/commit/cd3863bc7f1f36e74154a36c4da1fd7d603db615"
+        },
+        "date": 1797611436523,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "full_pipeline_echo_worker",
+            "value": 11274090,
+            "range": "± 114725",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/10",
+            "value": 51235854,
+            "range": "± 179896",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/50",
+            "value": 51363837,
+            "range": "± 132472",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "pipeline_throughput/requests/100",
+            "value": 51296763,
+            "range": "± 212568",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/512",
+            "value": 22264,
+            "range": "± 1127",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/1024",
+            "value": 22093,
+            "range": "± 384",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "channel_send/capacity/2048",
+            "value": 22271,
+            "range": "± 412",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "send_with_shed_normal",
+            "value": 130,
             "range": "± 1",
             "unit": "ns/iter"
           },
