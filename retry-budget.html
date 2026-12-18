@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>LLM retry budget simulator | tokio-prompt-orchestrator</title>
+<meta name="description" content="Replay a sequence of API failures across parallel agents. See which requests fit the shared limit, which should stop, and how much capacity remains.">
+<link rel="canonical" href="https://mattbusel.github.io/tokio-prompt-orchestrator/retry-budget.html">
+<meta property="og:title" content="LLM retry budget simulator">
+<meta property="og:description" content="Replay a sequence of API failures across parallel agents. See which requests fit the shared limit, which should stop, and how much capacity remains.">
+<meta property="og:url" content="https://mattbusel.github.io/tokio-prompt-orchestrator/retry-budget.html">
+<style>
+:root{color-scheme:dark;--a:#ffb592;--muted:#b6bdc9;--line:#303740;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:#0c0f13;color:#f3f4f6;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:0 24px 64px}nav,.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{justify-content:space-between;border-bottom:1px solid var(--line);padding:22px 0;margin-bottom:54px;font:14px var(--mono)}
+a{color:var(--a);text-underline-offset:4px}h1,h2,p{margin:0 0 16px}h1{font-size:clamp(34px,5.3vw,60px);line-height:1.05;letter-spacing:-.045em;max-width:23ch}p{color:var(--muted);max-width:76ch}h2{font-size:21px;letter-spacing:-.02em}
+.eyebrow,label,small{font:13px/1.5 var(--mono);color:var(--muted)}.eyebrow{color:var(--a);letter-spacing:.05em;text-transform:uppercase;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin:30px 0}
+article,form{min-width:0;padding:24px;background:#14191f;border:1px solid var(--line);border-radius:14px}
+label{display:block;margin:14px 0 5px}input,textarea,pre{color:#edf0f4;background:#0c1015;border:1px solid var(--line);padding:12px;font:14px/1.52 var(--mono);border-radius:7px;width:100%}textarea{resize:vertical}input{max-width:200px}
+pre{max-height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}button{font:600 14px system-ui;background:var(--a);color:#11151a;padding:11px 16px;cursor:pointer;border:none;border-radius:8px}button[type=reset]{color:var(--muted);background:none}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--a);outline-offset:3px}#total{font-size:clamp(23px,3vw,33px);letter-spacing:-.04em;line-height:1.15}
+.bar{margin-top:18px}small{display:block;margin-top:12px}section{border-top:1px solid var(--line);padding:30px 0;margin-top:24px}summary{cursor:pointer;color:var(--a)}video{max-width:100%;border-radius:8px;margin-top:16px}
+@media(max-width:740px){.grid{grid-template-columns:1fr}main{padding:0 16px 24px}article,form{padding:16px}nav{margin-bottom:36px}textarea,input{font-size:16px}}
+</style></head>
+<body><main>
+<nav><a href="./">← tokio-prompt-orchestrator</a><a href="https://github.com/Mattbusel/tokio-prompt-orchestrator">Source on GitHub ↗</a></nav>
+<div class="eyebrow">LLM retry budget simulator</div>
+<h1>How many retries can your outage budget cover?</h1>
+<p>Replay a sequence of API failures across parallel agents. See which requests fit the shared limit, which should stop, and how much capacity remains.</p>
+<div class="grid">
+<form id="tool" autocomplete="off"><h2>Inputs</h2><label for="trace">HTTP status · cost in cents</label><textarea id="trace" maxlength="1000000" rows="6" spellcheck="false" autocapitalize="none" autocomplete="off" required>429 75
+400 20
+503 50
+502 25</textarea>
+<label for="cap">Shared retry cap · cents</label><input id="cap" type="number" step="any" value="100" autocomplete="off" required>
+<div class="bar"><button type="submit">Replay requests</button><button type="reset">Reset example</button></div>
+<small>Runs in this tab. No input is uploaded.</small>
+</form>
+<article><div id="status" class="eyebrow">Example result</div><div aria-live="polite"><h2 id="total"></h2><pre id="report"></pre></div>
+<button id="download" type="button" disabled>Save retry-budget.csv</button>
+<small id="note">The preview shows up to 50 rows. Save the complete result above.</small>
+
+<div class="bar"><a href="https://router.tensorust.com/?utm_source=retry-budget&amp;utm_campaign=retry">Explore managed spend routing</a></div></article></div>
+<h2>Use your own data</h2><p>Use one time window in arrival order. Enter HTTP status and the estimated next attempt cost in whole cents. The simulator uses the Rust library’s retryable status list. It does not send provider requests or predict recovery.</p>
+<section><h2>Run it in your project</h2>
+<p>Download <strong>retry-trace</strong> for <a href="https://github.com/Mattbusel/tokio-prompt-orchestrator/releases/download/retry-trace-v3.1.2/retry-trace-windows-x64.exe">Windows x64</a> &middot; <a href="https://github.com/Mattbusel/tokio-prompt-orchestrator/releases/download/retry-trace-v3.1.2/retry-trace-linux-x64">Linux x64</a> &middot; <a href="https://github.com/Mattbusel/tokio-prompt-orchestrator/releases/download/retry-trace-v3.1.2/SHA256SUMS">SHA-256</a>. The command below uses example settings. <a href="https://github.com/Mattbusel/tokio-prompt-orchestrator#github-actions">Automate it in GitHub Actions</a>.</p>
+<pre>retry-trace 100 &lt; requests.txt</pre>
+<h2>Use with a coding agent</h2>
+<p><a href="https://github.com/Mattbusel/tokio-prompt-orchestrator/tree/main/plugins/retry-spend">Install the Claude Code or Codex plugin</a> for the full workflow. For other supported agents, install the skill through the <a href="https://skills.sh/docs">Skills CLI</a>. The native command needs the separate download above.</p>
+<pre>npx skills add Mattbusel/tokio-prompt-orchestrator --skill retry-spend</pre>
+</section></main>
+<script>
+'use strict';
+function check(ok,reason){if(!ok)throw Error(reason)}
+function rows(text){check(text.trim().length&&text.length<=1000000,'Use between 1 and 1,000,000 characters per input.');return text.trim().split(/\r?\n/)}
+function parse(t,i,side){try{return JSON.parse(t)}catch{throw Error(side+' needs valid JSON on line '+(i+1)+'.')}}
+function num(s,min,max){
+ check(/^\d+(?:\.\d+)?$/.test(s)&&+s>=min&&+s<=max,'Enter a number between '+min+' and '+max+'.');
+ return Number(s);
+}
+function integer(s,min,max){check(/^\d+$/.test(s),'Use whole, nonnegative numbers.');return num(s,min,max)}
+function run(d){
+ let left=integer(d.cap,1,4294967295),blocked=0,retried=0;
+ const out=rows(d.trace).map((line,i)=>{
+  const fields=line.trim().split(/\s+/);
+  check(fields.length===2,'Expected two columns on line '+(i+1)+'.');
+  const status=integer(fields[0],100,599),cost=integer(fields[1],1,4294967295);
+  let decision='skip';
+  if([408,409,425,429,500,502,503,504,529].includes(status)){
+   if(cost<=left){left-=cost;decision='retry';retried++}
+   else{decision='blocked';blocked++}
+  }
+  return [i+1,status,cost,decision,left].join(',');
+ });
+ const h='line,status,cost_cents,decision,remaining_cents';
+ return [retried+(retried===1?' retry · ':' retries · ')+blocked+' blocked',left+' cents left\n\n'+[h,...out.slice(0,50)].join('\n'),[h,...out].join('\n')];
+}
+const byId=k=>document.getElementById(k);
+let result='';
+function display(example){
+ try{
+  const d=Object.fromEntries(["trace","cap"].map(k=>[k,byId(k).value]));
+  const [title,preview,output]=run(d);
+  byId('status').textContent=example?'Example result':'Your result';
+  byId('total').textContent=title;byId('report').textContent=preview;
+  result=output;byId('download').disabled=false;
+ }catch(err){clearResult('Check the inputs',err.message)}
+}
+function clearResult(title,reason){
+ result='';byId('status').textContent='Ready to calculate';
+ byId('total').textContent=title;byId('report').textContent=reason;byId('download').disabled=true;
+}
+byId('tool').addEventListener('input',()=>clearResult('Inputs changed','Run again to update the result.'));
+byId('tool').addEventListener('submit',e=>{e.preventDefault();display(false)});
+byId('tool').addEventListener('reset',()=>setTimeout(()=>display(true),0));
+byId('download').addEventListener('click',()=>{
+ if(!result)return;
+ const url=URL.createObjectURL(new Blob([result],{type:'text/plain;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='retry-budget.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+});
+display(true);
+</script></body></html>
