@@ -1,0 +1,48 @@
+name: Verify retry-spend plugin
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/retry-spend/**", ".github/workflows/test-agent-plugin.yml", ".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          printf '429 75\n400 20\n503 50\n' > requests.txt
+      - uses: Mattbusel/tokio-prompt-orchestrator@0acd126cade039d0ec4bafd758ca71f05de837a7
+        id: good
+        with:
+          trace: 'requests.txt'
+          budget_cents: '100'
+          fail_on_block: 'false'
+      - name: Verify output
+        env:
+          REPORT: ${{ steps.good.outputs.report }}
+        run: |
+          set -euo pipefail
+          test -s "$REPORT"
+          grep -Fx '3,503,50,blocked,25' "$REPORT"
+      - name: Check client discovery and workflow revision
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, yaml
+          root = pathlib.Path('plugins/retry-spend')
+          skill = root / 'skills/retry-spend'
+          for manifest in [root/'plugin.json', root/'.claude-plugin/plugin.json']:
+              assert json.loads(manifest.read_text())['name'] == 'retry-spend'
+          for catalog in ['.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json']:
+              entry = json.loads(pathlib.Path(catalog).read_text())['plugins'][0]
+              source = entry['source']
+              assert pathlib.Path(source if isinstance(source,str) else source['path']) == root
+          front = yaml.safe_load((skill/'SKILL.md').read_text().split('---',2)[1])
+          assert front['name']==skill.name and front['description']
+          steps = yaml.safe_load((skill/'assets/check.yml').read_text())['jobs']['verify']['steps']
+          assert next(s for s in steps if s.get('id')=='check')['uses'] == 'Mattbusel/tokio-prompt-orchestrator@0acd126cade039d0ec4bafd758ca71f05de837a7'
+          PY

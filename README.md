@@ -4,7 +4,7 @@ Cap retry spending during provider outages. Stress-test a shared dollar limit in
 
 **Run `retry-trace` without Rust** · [Linux x64](https://github.com/Mattbusel/tokio-prompt-orchestrator/releases/download/retry-trace-v3.1.2/retry-trace-linux-x64) · [Windows x64, unsigned](https://github.com/Mattbusel/tokio-prompt-orchestrator/releases/download/retry-trace-v3.1.2/retry-trace-windows-x64.exe) · [SHA-256](https://github.com/Mattbusel/tokio-prompt-orchestrator/releases/download/retry-trace-v3.1.2/SHA256SUMS)
 
-[GitHub Actions workflow](#github-actions) · [Homebrew and Scoop](#prebuilt-cli)
+[Claude Code and Codex plugin](plugins/retry-spend/) · [GitHub Actions workflow](#github-actions) · [Homebrew and Scoop](#prebuilt-cli)
 
 **Try it locally** with stable Rust and Cargo from [the repository](https://github.com/Mattbusel/tokio-prompt-orchestrator). Run these commands from the repository root.
 

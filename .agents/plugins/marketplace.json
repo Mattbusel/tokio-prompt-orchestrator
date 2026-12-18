@@ -1,0 +1,17 @@
+{
+  "name": "retry-spend-tools",
+  "plugins": [
+    {
+      "name": "retry-spend",
+      "source": {
+        "source": "local",
+        "path": "./plugins/retry-spend"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

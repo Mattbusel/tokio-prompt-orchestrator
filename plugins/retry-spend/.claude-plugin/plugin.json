@@ -1,0 +1,9 @@
+{
+  "name": "retry-spend",
+  "version": "1.0.0",
+  "description": "Replay a sequence of AI provider failures under a shared dollar limit. Use for 429 or 503 incidents, agent retry budgets and testing outage policies without sending live requests.",
+  "author": {
+    "name": "Tensorust"
+  },
+  "license": "MIT"
+}

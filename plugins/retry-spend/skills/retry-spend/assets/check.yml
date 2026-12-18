@@ -1,0 +1,22 @@
+name: Replay an LLM outage under a retry cap
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: check
+        uses: Mattbusel/tokio-prompt-orchestrator@0acd126cade039d0ec4bafd758ca71f05de837a7
+        with:
+          trace: requests.txt
+          budget_cents: "100"
+          fail_on_block: "true"
+      - name: Verify that the report exists
+        env:
+          REPORT: ${{ steps.check.outputs.report }}
+        run: test -s "$REPORT"
