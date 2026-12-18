@@ -2,6 +2,10 @@
 
 Cap retry spending during provider outages. Stress-test a shared dollar limit in Rust, deduplicate repeated prompts and route OpenAI-compatible requests through the gateway.
 
+**Run `retry-trace` without Rust** · [Linux x64](https://github.com/Mattbusel/tokio-prompt-orchestrator/releases/download/retry-trace-v3.1.2/retry-trace-linux-x64) · [Windows x64, unsigned](https://github.com/Mattbusel/tokio-prompt-orchestrator/releases/download/retry-trace-v3.1.2/retry-trace-windows-x64.exe) · [SHA-256](https://github.com/Mattbusel/tokio-prompt-orchestrator/releases/download/retry-trace-v3.1.2/SHA256SUMS)
+
+[GitHub Actions workflow](#github-actions) · [Homebrew and Scoop](#prebuilt-cli)
+
 **Try it locally** with stable Rust and Cargo from [the repository](https://github.com/Mattbusel/tokio-prompt-orchestrator). Run these commands from the repository root.
 
 ```sh
@@ -21,6 +25,64 @@ printf '429 75\n400 20\n503 50\n' | cargo run --example retry_trace -- 100
 LiteLLM offers budgets across keys and teams. Embed this limiter when you need to bound retry costs inside a Rust worker before it resends a request.
 
 [Explore managed spend routing](https://router.tensorust.com/?utm_source=tokio-prompt-orchestrator&utm_campaign=retry)
+
+## GitHub Actions
+
+Supply one HTTP status and a positive whole-cent retry estimate per row. The sample spends 75 cents on a 429, skips a 400 and blocks a 50-cent retry on a 503. Set `fail_on_block` to `true` to fail the job when capacity runs out. No requests are sent.
+
+Save [the workflow](https://github.com/Mattbusel/tokio-prompt-orchestrator/blob/main/examples/retry-trace.yml) as `.github/workflows/retry-trace.yml` on your default branch. Select **Actions → LLM Retry Budget Replay → Run workflow**. The action verifies the Linux x64 executable against a pinned SHA-256 before running it. Remove the upload step for sensitive reports. You can read the file in the same job with `${{ steps.check.outputs.report }}`.
+
+```yaml
+name: LLM Retry Budget Replay
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  retry-trace:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          printf '429 75\n400 20\n503 50\n' > requests.txt
+      - uses: Mattbusel/tokio-prompt-orchestrator@749537b9cc9f142bb5d1d7c75b1b72ccb00df120
+        id: check
+        with:
+          trace: 'requests.txt'
+          budget_cents: '100'
+          fail_on_block: 'false'
+      - name: Save CSV
+        if: always() && steps.check.outputs.report != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: retry-trace
+          path: ${{ steps.check.outputs.report }}
+          retention-days: 3
+```
+
+## Prebuilt CLI
+
+Replay HTTP status codes and estimated retry costs against a fixed budget in cents. See which retries get through before changing production settings. Each input line takes a status and cost in cents separated by a space.
+
+Linux x86-64 with Homebrew and glibc 2.35 or later
+
+```sh
+brew install mattbusel/tap/retry-trace
+printf '429 75\n400 20\n503 50\n' > requests.txt
+retry-trace 100 < requests.txt > decisions.csv
+```
+
+Windows x64 with Scoop
+
+```powershell
+scoop bucket add mattbusel https://github.com/Mattbusel/scoop-bucket
+scoop install mattbusel/retry-trace
+```
+
+The last command writes a CSV report in the current directory. For a direct download, verify [the checksum](https://github.com/Mattbusel/tokio-prompt-orchestrator/releases/download/retry-trace-v3.1.2/SHA256SUMS) before running the binary. On Linux, run `chmod +x retry-trace-linux-x64` and use `./retry-trace-linux-x64` in place of `retry-trace`.
+
+[Route live requests with shared spending controls](https://router.tensorust.com/?utm_source=retry_trace&utm_medium=github_action)
 
 ## Library and installation
 
